@@ -13,6 +13,7 @@ export type Store = {
   phone: string;
   map_url?: string;
   instagram?: string;
+  whatsapp?: string;
   pan_vat_number: string;
   discounts_enabled?: boolean;
   created_at?: string;
@@ -25,6 +26,7 @@ export type StorePayload = {
   phone: string;
   map_url?: string;
   instagram?: string;
+  whatsapp?: string;
   pan_vat_number: string;
   discounts_enabled?: boolean;
 };

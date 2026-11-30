@@ -159,6 +159,8 @@ export type CatalogStore = {
   map_url?: string;
   // Instagram username for the message button ("" = no button)
   instagram?: string;
+  // WhatsApp number with country code for the message button ("" = no button)
+  whatsapp?: string;
   discounts_enabled?: boolean;
 };
 

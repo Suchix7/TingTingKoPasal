@@ -32,6 +32,7 @@ import { pcs, priceLabel, same, type Tr } from "./format";
 import { useLang } from "@/lib/i18n";
 import { zhColour } from "@/lib/colourNames";
 import InstagramButton from "./InstagramButton";
+import WhatsAppButton from "./WhatsAppButton";
 import axiosInstance from "@/lib/axiosInstance";
 import CoverViewer from "./CoverViewer";
 import FilterSheet from "./FilterSheet";
@@ -650,7 +651,12 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
       </main>
 
       {/* customers can message the shop; the price page is for staff */}
-      {!priceView && store?.instagram && <InstagramButton username={store.instagram} />}
+      {!priceView && (store?.whatsapp || store?.instagram) && (
+        <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+          {store?.whatsapp && <WhatsAppButton phone={store.whatsapp} />}
+          {store?.instagram && <InstagramButton username={store.instagram} />}
+        </div>
+      )}
 
       <FilterSheet
         key={String(filterOpen)}

@@ -27,7 +27,7 @@ export default function InstagramButton({ username }: { username: string }) {
   if (!username) return null;
 
   return (
-    <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 flex items-center gap-2 sm:bottom-6 sm:right-6">
+    <div className="flex items-center gap-2">
       {/* phones: a short hint on the first visit */}
       <span
         aria-hidden

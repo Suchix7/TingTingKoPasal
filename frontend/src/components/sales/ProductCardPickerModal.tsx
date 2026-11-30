@@ -27,6 +27,17 @@ type ProductCardPickerModalProps = {
   products?: Product[];
 };
 
+const getProductTotalStock = (product: Product): number => {
+  const batches = product.batches || [];
+  if (batches.length > 0) {
+    return (
+      batches.reduce((sum, b) => sum + Number(b.quantity || 0), 0) +
+      Number(product.stock_quantity || 0)
+    );
+  }
+  return Number(product.stock_quantity || 0);
+};
+
 export default function ProductCardPickerModal({
   isOpen,
   onClose,
@@ -72,7 +83,7 @@ export default function ProductCardPickerModal({
       }
 
       // Stock filter
-      if (inStockOnly && (product.stock_quantity || 0) <= 0) {
+      if (inStockOnly && getProductTotalStock(product) <= 0) {
         return false;
       }
 
@@ -155,7 +166,7 @@ export default function ProductCardPickerModal({
       salePrice: price,
       costPrice: cost,
       photoUrl: photo,
-      quantity: batchToUse?.quantity ?? selectedProduct.stock_quantity ?? 0,
+      quantity: batchToUse?.quantity ?? getProductTotalStock(selectedProduct),
     };
 
     onApply(selection);
@@ -268,7 +279,7 @@ export default function ProductCardPickerModal({
                 const isProductSelected = selectedProductId === product.id;
                 const photo = linePhoto(product, null);
                 const hasBatches = product.batches && product.batches.length > 0;
-                const totalStock = product.stock_quantity ?? 0;
+                const totalStock = getProductTotalStock(product);
 
                 return (
                   <div
@@ -424,7 +435,7 @@ export default function ProductCardPickerModal({
                     • Stock:{" "}
                     {selectedBatch
                       ? selectedBatch.quantity
-                      : selectedProduct.stock_quantity}
+                      : getProductTotalStock(selectedProduct)}
                   </p>
                 </div>
               </div>

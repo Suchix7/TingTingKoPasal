@@ -21,6 +21,7 @@ type FormState = {
   phone: string;
   map_url: string;
   instagram: string;
+  whatsapp: string;
   pan_vat_number: string;
   discounts_enabled: boolean;
 };
@@ -32,6 +33,7 @@ const initialForm: FormState = {
   map_url: "",
   // the shop's Instagram until another is saved
   instagram: "tingtingkopasal",
+  whatsapp: "",
   pan_vat_number: "",
   discounts_enabled: true,
 };
@@ -57,6 +59,7 @@ export default function StorePage() {
         phone: store.phone || "",
         map_url: store.map_url || "",
         instagram: store.instagram ?? "",
+        whatsapp: store.whatsapp ?? "",
         pan_vat_number: store.pan_vat_number || "",
         discounts_enabled: store.discounts_enabled !== false,
       });
@@ -97,6 +100,7 @@ export default function StorePage() {
       phone: form.phone.trim(),
       map_url: form.map_url.trim(),
       instagram: form.instagram.trim(),
+      whatsapp: form.whatsapp.trim(),
       pan_vat_number: form.pan_vat_number.trim(),
       discounts_enabled: form.discounts_enabled,
     };
@@ -276,6 +280,36 @@ export default function StorePage() {
                 <p className="text-xs text-neutral-500">
                   {t(
                     "Customers tap the Instagram button on the shop to message you. Leave empty to hide it.",
+                  )}
+                </p>
+              </div>
+
+              {/* WhatsApp: the "message us" button on the shop */}
+              <div className="space-y-2">
+                <label
+                  htmlFor="whatsapp"
+                  className="block text-sm font-medium text-neutral-700"
+                >
+                  {t("WhatsApp")}
+                </label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <Phone className="h-5 w-5 text-neutral-400" />
+                  </div>
+                  <input
+                    id="whatsapp"
+                    type="text"
+                    value={form.whatsapp}
+                    onChange={(e) =>
+                      handleInputChange("whatsapp", e.target.value)
+                    }
+                    placeholder="97798..."
+                    className="block w-full rounded-xl border border-neutral-200 bg-white py-3 pl-10 pr-4 text-sm text-neutral-900 placeholder-neutral-400 transition focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-100"
+                  />
+                </div>
+                <p className="text-xs text-neutral-500">
+                  {t(
+                    "Customers tap the WhatsApp button on the shop to message you. Leave empty to hide it.",
                   )}
                 </p>
               </div>

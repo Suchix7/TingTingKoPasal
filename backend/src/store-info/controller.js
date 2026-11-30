@@ -12,6 +12,18 @@ export const cleanInstagram = (value) => {
   return /^[A-Za-z0-9._]{1,30}$/.test(v) ? v : "";
 };
 
+// Phone number or wa.me link -> digits with country code ("" when invalid/empty)
+export const cleanWhatsapp = (value) => {
+  let v = String(value ?? "").trim();
+  if (!v) return "";
+  const waLink = v.match(/(?:wa\.me\/|whatsapp\.com\/send\?phone=)(\+?\d+)/i);
+  if (waLink) v = waLink[1];
+  let digits = v.replace(/[^\d]/g, "").replace(/^00/, "");
+  // 10-digit Nepali mobile numbers (98.../97...) -> prepend 977
+  if (/^9[78]\d{8}$/.test(digits)) digits = `977${digits}`;
+  return digits.length >= 7 && digits.length <= 15 ? digits : "";
+};
+
 const toApiStore = (doc) => ({
   id: doc._id.toString(),
   store_name: doc.storeName,
@@ -19,6 +31,7 @@ const toApiStore = (doc) => ({
   phone: doc.phone,
   map_url: doc.mapUrl || "",
   instagram: doc.instagram ?? DEFAULT_INSTAGRAM,
+  whatsapp: doc.whatsapp !== undefined ? doc.whatsapp : cleanWhatsapp(doc.phone),
   pan_vat_number: doc.panVatNumber,
   discounts_enabled: doc.discountsEnabled !== false,
   created_at: doc.createdAt,
@@ -27,7 +40,7 @@ const toApiStore = (doc) => ({
 
 export const createStore = async (req, res) => {
   try {
-    const { store_name, address, phone, pan_vat_number, map_url, instagram, discounts_enabled } = req.body;
+    const { store_name, address, phone, pan_vat_number, map_url, instagram, whatsapp, discounts_enabled } = req.body;
 
     if (!store_name || !address || !phone) {
       return res.status(400).json({
@@ -64,6 +77,7 @@ export const createStore = async (req, res) => {
       panVatNumber: trimmedPanVatNumber,
       mapUrl: String(map_url || "").trim(),
       instagram: instagram === undefined ? DEFAULT_INSTAGRAM : cleanInstagram(instagram),
+      whatsapp: whatsapp === undefined ? cleanWhatsapp(trimmedPhone) : cleanWhatsapp(whatsapp),
       discountsEnabled: discounts_enabled !== undefined ? Boolean(discounts_enabled) : true,
     });
 
@@ -116,7 +130,7 @@ export const getStore = async (req, res) => {
 
 export const updateStore = async (req, res) => {
   try {
-    const { store_name, address, phone, pan_vat_number, map_url, instagram, discounts_enabled } = req.body;
+    const { store_name, address, phone, pan_vat_number, map_url, instagram, whatsapp, discounts_enabled } = req.body;
 
     const existingStore = await StoreInfo.findOne();
 
@@ -167,6 +181,7 @@ export const updateStore = async (req, res) => {
     existingStore.phone = updatedPhone;
     if (map_url !== undefined) existingStore.mapUrl = String(map_url || "").trim();
     if (instagram !== undefined) existingStore.instagram = cleanInstagram(instagram);
+    if (whatsapp !== undefined) existingStore.whatsapp = cleanWhatsapp(whatsapp);
     if (discounts_enabled !== undefined) existingStore.discountsEnabled = Boolean(discounts_enabled);
     existingStore.panVatNumber = updatedPanVatNumber;
 

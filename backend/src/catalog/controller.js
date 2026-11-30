@@ -3,7 +3,7 @@ import Product from "../models/Product.js";
 import ProductBatch from "../models/ProductBatch.js";
 import Category from "../models/Category.js";
 import StoreInfo from "../models/StoreInfo.js";
-import { DEFAULT_INSTAGRAM } from "../store-info/controller.js";
+import { DEFAULT_INSTAGRAM, cleanWhatsapp } from "../store-info/controller.js";
 import { coverIndex, productMedia } from "../utils/media.js";
 import { compareModels, compareSizes, lineParts } from "../utils/stockLines.js";
 import { modelScore, suggestModels, tokenize } from "./search.js";
@@ -567,7 +567,7 @@ export const getCategories = async (req, res) => {
 export const getStore = async (req, res) => {
   try {
     publicCache(req, res);
-    const store = await StoreInfo.findOne().select("storeName address phone mapUrl instagram discountsEnabled").lean();
+    const store = await StoreInfo.findOne().select("storeName address phone mapUrl instagram whatsapp discountsEnabled").lean();
     return res.json({
       success: true,
       data: {
@@ -577,6 +577,7 @@ export const getStore = async (req, res) => {
         map_url: store?.mapUrl || "",
         // "" when the shop turned the button off
         instagram: store?.instagram ?? DEFAULT_INSTAGRAM,
+        whatsapp: store?.whatsapp !== undefined ? store.whatsapp : cleanWhatsapp(store?.phone),
         discounts_enabled: store?.discountsEnabled !== false,
       },
     });

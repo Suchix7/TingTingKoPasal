@@ -843,8 +843,8 @@ export default function VariantStockEditor({
         if (!mine.some((x) => same(x, m)) && !pool.some((x) => same(x, m))) pool.push(m);
       }
       const suggestions = words.length
-        ? pool.filter((m) => words.every((w) => m.toLowerCase().includes(w))).slice(0, 12)
-        : pool.slice(0, 8);
+        ? pool.filter((m) => words.every((w) => m.toLowerCase().includes(w)))
+        : pool;
       const exact = pool.some((m) => same(m, value)) || mine.some((m) => same(m, value));
       const note = justAdded[colour];
       return (
@@ -881,7 +881,7 @@ export default function VariantStockEditor({
           </div>
           {note && <p className="text-xs font-medium text-emerald-700">{note}</p>}
           {suggestions.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto pr-1">
               {suggestions.map((m) => (
                 <button
                   key={m}
