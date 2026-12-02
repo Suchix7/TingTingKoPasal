@@ -37,26 +37,38 @@ import axiosInstance from "@/lib/axiosInstance";
 import CoverViewer from "./CoverViewer";
 import FilterSheet from "./FilterSheet";
 import ShopSplash from "./ShopSplash";
-import BlackFridayBanner from "./BlackFridayBanner";
 
 const inStockModels = (c: Cover) => c.models.filter((m) => m.quantity > 0);
 
-// Card photo: when the cover photo shows a colour that is sold out, show
-// the first colour still in stock instead
+// Card photo & matching variant: when the cover photo shows a colour that is
+// sold out, show the first colour still in stock instead.
 // `models`: the phone models picked in the filter; a colour made for one of
-// them is shown, not the product's first photo (another phone's case)
-const cardPhoto = (c: Cover, models: string[]) => {
-  if (!c.in_stock || !c.variants?.length) return c.photo_url;
-  const fits = c.variants.find((v) => v.media_index >= 0 && fitsModels(v, models));
+// them is shown, not the product's first photo (another phone's case).
+const cardDisplay = (c: Cover, models: string[]) => {
+  if (!c.in_stock || !c.variants?.length) {
+    return { photo: c.photo_url, variant: undefined };
+  }
   const coverAt = c.cover_index ?? 0;
-  if (fits) return fits.media_index === coverAt ? c.photo_url : c.media[fits.media_index]?.poster || c.photo_url;
+  const fits = c.variants.find((v) => v.media_index >= 0 && fitsModels(v, models));
+  if (fits) {
+    return {
+      photo: fits.media_index === coverAt ? c.photo_url : c.media[fits.media_index]?.poster || c.photo_url,
+      variant: fits,
+    };
+  }
   const first = c.variants.find((v) => v.media_index === coverAt);
   // the cover isn't a colour (e.g. a group shot of every colour), or its
   // colour is still in stock: keep the cover
-  if (!first || first.quantity > 0) return c.photo_url;
+  if (!first || first.quantity > 0) {
+    return { photo: c.photo_url, variant: first };
+  }
   const available = c.variants.find((v) => v.quantity > 0 && v.media_index >= 0);
-  return available ? c.media[available.media_index]?.poster || c.photo_url : c.photo_url;
+  return {
+    photo: available ? c.media[available.media_index]?.poster || c.photo_url : c.photo_url,
+    variant: available,
+  };
 };
+const cardPhoto = (c: Cover, models: string[]) => cardDisplay(c, models).photo;
 
 // chips shown on a card; the full list is in the full-screen view
 const MAX_CHIPS = 3;
@@ -205,19 +217,6 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
     categories.filter((c) => c.has_sizes).map((c) => c.id),
   );
   const activeCount = models.length;
-  const isSlipperCategory = Boolean(
-    categoryName && /slipper|拖鞋/i.test(categoryName)
-  );
-
-  const goToSlippers = () => {
-    const sc = categories.find((c) =>
-      /slipper|拖鞋/i.test(c.name || c.name_zh || "")
-    );
-    if (sc) {
-      pick(sc.id);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
 
   return (
     <div className="min-h-dvh bg-gray-50">
@@ -227,15 +226,7 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
         error={categoriesError && !categoriesFetching}
         onRetry={() => refetchCategories()}
       />
-      {!priceView && store?.discounts_enabled !== false && (
-        <div className="sticky top-0 z-50 w-full bg-gradient-to-r from-red-600 via-rose-600 to-red-600 text-white shadow-sm pt-[env(safe-area-inset-top)]">
-          <BlackFridayBanner
-            onShopSlippers={goToSlippers}
-            isSlipperCategory={isSlipperCategory}
-          />
-        </div>
-      )}
-      <header className={`border-b border-gray-200 bg-white/95 backdrop-blur ${priceView ? "pt-[env(safe-area-inset-top)]" : ""}`}>
+      <header className="border-b border-gray-200 bg-white/95 backdrop-blur pt-[env(safe-area-inset-top)]">
         {priceView && (
           <div className="bg-emerald-600 text-white">
             <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-1.5 text-xs">
@@ -500,19 +491,40 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                {covers.map((cover, i) => (
+                {covers.map((cover, i) => {
+                  const { photo: displayPhoto, variant: displayVariant } = cardDisplay(cover, models);
+                  const shownPrice =
+                    (displayVariant ? priceLabel(displayVariant.price_min, displayVariant.price_max) : "") ||
+                    priceLabel(cover.price_min, cover.price_max);
+                  const shownCost =
+                    (displayVariant ? priceLabel(displayVariant.cost_min, displayVariant.cost_max) : "") ||
+                    priceLabel(cover.cost_min, cover.cost_max);
+                  const shownOrigMin =
+                    displayVariant?.original_price_min !== undefined
+                      ? displayVariant.original_price_min
+                      : cover.original_price_min;
+                  const shownOrigMax =
+                    displayVariant?.original_price_max !== undefined
+                      ? displayVariant.original_price_max
+                      : cover.original_price_max;
+                  const shownPriceMin =
+                    displayVariant?.price_min !== undefined
+                      ? displayVariant.price_min
+                      : cover.price_min || 0;
+
+                  return (
                   <button
                     key={cover.id}
                     type="button"
                     onClick={() => setViewing(i)}
                     // the full photo starts loading as the finger goes down
-                    onPointerDown={() => preloadFull(cardPhoto(cover, models))}
+                    onPointerDown={() => preloadFull(displayPhoto)}
                     className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 active:scale-[0.98]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={coverImage(cardPhoto(cover, models), 480)}
-                      style={blurBehind(cardPhoto(cover, models))}
+                      src={coverImage(displayPhoto, 480)}
+                      style={blurBehind(displayPhoto)}
                       onLoad={clearBlur}
                       alt=""
                       loading={i < 6 ? "eager" : "lazy"}
@@ -541,35 +553,30 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                         {t("colours")}
                       </span>
                     )}
-                    {(priceLabel(cover.price_min, cover.price_max) ||
-                        (showCost && priceLabel(cover.cost_min, cover.cost_max))) && (
+                    {(shownPrice || (showCost && shownCost)) && (
                         // cost in orange, then the selling price in green
                         <span className="absolute left-2 top-9 flex flex-col items-start gap-1">
-                          {showCost && priceLabel(cover.cost_min, cover.cost_max) && (
+                          {showCost && shownCost && (
                             <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">
-                              {priceLabel(cover.cost_min, cover.cost_max)}
+                              {shownCost}
                             </span>
                           )}
-                          {priceLabel(cover.price_min, cover.price_max) && (
+                          {shownPrice && (
                             <span className="flex items-center gap-1 flex-wrap">
                               <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">
-                                {priceLabel(cover.price_min, cover.price_max)}
+                                {shownPrice}
                               </span>
-                              {cover.original_price_min != null &&
-                                cover.original_price_min > (cover.price_min || 0) && (
+                              {shownOrigMin != null &&
+                                shownOrigMin > shownPriceMin && (
                                   <>
                                     <span className="rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white/80 line-through backdrop-blur-sm shadow-sm">
-                                      {priceLabel(
-                                        cover.original_price_min,
-                                        cover.original_price_max,
-                                      )}
+                                      {priceLabel(shownOrigMin, shownOrigMax)}
                                     </span>
                                     <span className="rounded-full bg-rose-600 px-1 py-0.5 text-[9px] font-extrabold text-white shadow-sm">
                                       -
                                       {Math.round(
-                                        ((cover.original_price_min -
-                                          (cover.price_min || 0)) /
-                                          cover.original_price_min) *
+                                        ((shownOrigMin - shownPriceMin) /
+                                          shownOrigMin) *
                                           100,
                                       )}
                                       %
@@ -636,7 +643,8 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                       </span>
                     )}
                   </button>
-                ))}
+                  );
+                })}
               </div>
             )}
 
@@ -796,19 +804,13 @@ function CategoryMenu({
       </h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
         {categories.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => onPick(c.id)}
-            className="group relative aspect-square overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 active:scale-[0.98]"
-          >
-            {discountsEnabled &&
-              /slipper|拖鞋/i.test(c.name || c.name_zh || "") && (
-                <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
-                  Flat Rs. 999
-                </span>
-              )}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => onPick(c.id)}
+              className="group relative aspect-square overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 active:scale-[0.98]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={coverImage(c.photo_url, 480)}
               style={blurBehind(c.photo_url)}

@@ -73,9 +73,9 @@ export default function CustomerPurchasesModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4"
     >
-      <div className="w-full max-w-4xl max-h-[96dvh] sm:max-h-[92vh] flex flex-col bg-white rounded-xl sm:rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full max-w-4xl max-h-[92dvh] flex flex-col bg-white rounded-xl sm:rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-start justify-between p-3.5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-slate-50">
           <div className="flex items-start gap-2.5 sm:gap-3.5">
@@ -185,7 +185,7 @@ export default function CustomerPurchasesModal({
         </div>
 
         {/* Content list */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-3 sm:space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-6 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between mb-1 sm:mb-2">
             <h3 className="text-xs sm:text-sm font-semibold text-slate-900 uppercase tracking-wide">
               {t("Purchase & Order History")} ({sales.length})

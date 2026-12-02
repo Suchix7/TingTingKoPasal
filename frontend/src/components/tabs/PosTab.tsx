@@ -97,6 +97,7 @@ export default function PointOfSalesPage() {
   const [isDiscountEnabled, setIsDiscountEnabled] = useState(false);
   // Cash on Delivery: order goes out now, saved as Pending until paid
   const [isCod, setIsCod] = useState(false);
+  const [notes, setNotes] = useState("");
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
   // Below xl the layout stacks (products above, bill below). The bill
@@ -469,6 +470,7 @@ export default function PointOfSalesPage() {
     setDiscountValue(0);
     setIsDiscountEnabled(false);
     setIsCod(false);
+    setNotes("");
   };
 
   // Cash on Delivery: nothing is paid now. The order is saved as Pending
@@ -503,7 +505,7 @@ export default function PointOfSalesPage() {
         payment_status: "Unpaid",
         sale_status: "Pending",
         is_cod: true,
-        notes: null,
+        notes: notes.trim() || null,
         items: cartItems.map((item) => ({
           ...item,
           tax_amount: item.tax_amount || 0,
@@ -535,7 +537,7 @@ export default function PointOfSalesPage() {
                 selectedBillCustomer?.address
                   ? ` | Deliver to: ${selectedBillCustomer.address}`
                   : ""
-              }`,
+              }${notes.trim() ? ` | ${notes.trim()}` : ""}`,
               paymentStatus: "COD - PENDING",
               store,
             },
@@ -605,7 +607,7 @@ export default function PointOfSalesPage() {
         payments: validPayments,
         payment_status: paidAmount >= grandTotal ? "Paid" : "Partial",
         sale_status: "Completed",
-        notes: null,
+        notes: notes.trim() || null,
         items: cartItems.map((item) => ({
           ...item,
           tax_amount: item.tax_amount || 0,
@@ -633,6 +635,7 @@ export default function PointOfSalesPage() {
               customerName: selectedBillCustomer?.name,
               customerPhone: selectedBillCustomer?.phone,
               cashierName: "Admin",
+              notes: notes.trim() || undefined,
               store,
             },
           );
@@ -859,6 +862,8 @@ export default function PointOfSalesPage() {
           setDiscountType={setDiscountType}
           discountValue={discountValue}
           setDiscountValue={setDiscountValue}
+          notes={notes}
+          setNotes={setNotes}
         />
       </div>
 

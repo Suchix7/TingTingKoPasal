@@ -91,6 +91,26 @@ export default function CoverViewer({
   // undefined while no colour is picked
   const variant = picked >= 0 ? variants[picked] : undefined;
 
+  // Show the selected option's price/cost when a colour/option is active;
+  // otherwise show the cover-wide range (e.g. on a group photo).
+  const shownPrice =
+    (variant ? priceLabel(variant.price_min, variant.price_max) : "") ||
+    coverPrice;
+  const shownCost = showCost
+    ? (variant ? priceLabel(variant.cost_min, variant.cost_max) : "") ||
+      coverCost
+    : "";
+  const activePriceMin =
+    variant?.price_min !== undefined ? variant.price_min : cover.price_min || 0;
+  const activeOrigMin =
+    variant?.original_price_min !== undefined
+      ? variant.original_price_min
+      : cover.original_price_min;
+  const activeOrigMax =
+    variant?.original_price_max !== undefined
+      ? variant.original_price_max
+      : cover.original_price_max;
+
   const pickVariant = (i: number) => {
     setPicked(i);
     if (variants[i].media_index >= 0) setSlide(variants[i].media_index);
@@ -157,25 +177,25 @@ export default function CoverViewer({
             {(zh && cover.name_zh) || cover.name}
           </h2>
         )}
-        {(coverPrice || coverCost) && (
+        {(shownPrice || shownCost) && (
           <p className="mb-3 flex flex-wrap items-center justify-center gap-2 text-center">
-            {coverCost && (
+            {shownCost && (
               <span className="rounded-full bg-orange-500 px-3 py-1 text-base font-bold text-white">
-                {coverCost}
+                {shownCost}
               </span>
             )}
-            {coverPrice && (
+            {shownPrice && (
               <span className="rounded-full bg-emerald-600 px-3 py-1 text-base font-bold text-white shadow-sm">
-                {coverPrice}
+                {shownPrice}
               </span>
             )}
-            {cover.original_price_min != null && cover.original_price_min > (cover.price_min || 0) && (
+            {activeOrigMin != null && activeOrigMin > activePriceMin && (
               <>
                 <span className="text-sm font-semibold text-white/60 line-through">
-                  {priceLabel(cover.original_price_min, cover.original_price_max)}
+                  {priceLabel(activeOrigMin, activeOrigMax)}
                 </span>
                 <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white shadow-sm">
-                  -{Math.round(((cover.original_price_min - (cover.price_min || 0)) / cover.original_price_min) * 100)}%
+                  -{Math.round(((activeOrigMin - activePriceMin) / activeOrigMin) * 100)}%
                 </span>
               </>
             )}

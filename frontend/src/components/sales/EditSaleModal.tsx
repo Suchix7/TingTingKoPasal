@@ -910,14 +910,14 @@ export default function EditSaleModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex max-h-dvh items-center sm:items-start justify-center overflow-y-auto p-2 sm:p-4">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
         <div
           className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
           onClick={onClose}
         />
 
-        <div className="relative my-2 sm:my-8 max-h-[96dvh] sm:max-h-[88dvh] w-full max-w-4xl overflow-y-auto overflow-x-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-2xl">
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 rounded-t-2xl sm:rounded-t-3xl border-b border-slate-200 bg-white px-4 py-3 sm:px-6 sm:py-5">
+        <div className="relative flex flex-col max-h-[92dvh] sm:max-h-[88dvh] w-full max-w-4xl overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-2xl">
+          <div className="shrink-0 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 sm:py-5">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
               <div className="rounded-xl bg-slate-900 p-1.5 sm:p-2 shrink-0">
                 <Receipt className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
@@ -942,7 +942,7 @@ export default function EditSaleModal({
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 p-3 sm:p-6">
+          <form onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-4 sm:space-y-6 p-3 sm:p-6">
             <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
                 <div className="flex items-center justify-between">

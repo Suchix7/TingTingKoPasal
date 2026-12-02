@@ -103,9 +103,9 @@ export default function CustomerModal({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-2 sm:p-4"
     >
-      <div className="w-full max-h-[94dvh] sm:max-h-[90dvh] overflow-y-auto max-w-2xl bg-white rounded-xl sm:rounded-2xl shadow-2xl transform transition-all">
+      <div className="flex flex-col w-full max-h-[92dvh] sm:max-h-[90dvh] overflow-hidden max-w-2xl bg-white rounded-xl sm:rounded-2xl shadow-2xl transform transition-all">
         {/* Modal Header */}
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-slate-100">
+        <div className="shrink-0 flex items-center justify-between p-4 sm:p-6 border-b border-slate-100">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div className="p-1.5 sm:p-2 bg-slate-100 rounded-lg">
               {selectedCustomer ? (
@@ -135,7 +135,7 @@ export default function CustomerModal({
         </div>
 
         {/* Modal Body */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6">
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
           <div className="grid gap-4 sm:gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label className="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">

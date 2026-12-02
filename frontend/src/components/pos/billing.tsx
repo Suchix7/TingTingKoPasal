@@ -111,6 +111,9 @@ interface BillingSectionProps {
 
   paymentProofFile?: File | null;
   setPaymentProofFile?: Dispatch<SetStateAction<File | null>>;
+
+  notes?: string;
+  setNotes?: Dispatch<SetStateAction<string>>;
 }
 
 const getPaymentMethodIcon = (type: string) => {
@@ -428,6 +431,8 @@ export default function BillingSection({
   setIsTaxInclusive,
   paymentProofFile,
   setPaymentProofFile,
+  notes = "",
+  setNotes,
 }: BillingSectionProps) {
   const { t } = useLang();
   const sectionRef = useRef<HTMLDivElement | null>(null);
@@ -1542,6 +1547,23 @@ export default function BillingSection({
                     </>
                   )}
                 </div>
+
+                {/* Sale Notes */}
+                {setNotes && (
+                  <div className="space-y-1.5">
+                    <label className="block text-sm font-medium text-gray-700">
+                      <FileText className="h-3.5 w-3.5 inline mr-1" />
+                      {t("Notes")}
+                    </label>
+                    <textarea
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder={t("Add sale notes (optional)")}
+                      rows={2}
+                      className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10 resize-none"
+                    />
+                  </div>
+                )}
 
                 {/* Bill Summary */}
                 <div className="rounded-xl bg-white border border-gray-200 p-3 space-y-2">

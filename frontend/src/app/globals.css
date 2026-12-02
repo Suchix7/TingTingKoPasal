@@ -57,8 +57,11 @@ body:has(.fixed.inset-0) main {
 
 /* Popups: scroll inside, never pass the scroll on to the page */
 .fixed.inset-0,
-.fixed.inset-0 > * {
+.fixed.inset-0 > *,
+.fixed.inset-0 .overflow-y-auto,
+.fixed.inset-0 .overflow-auto {
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* indeterminate bar used while the admin is loading or saving */

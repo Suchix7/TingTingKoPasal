@@ -180,9 +180,9 @@ export default function ProductCardPickerModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4"
     >
-      <div className="w-full max-w-5xl max-h-[96dvh] sm:max-h-[92vh] flex flex-col bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full max-w-5xl max-h-[92dvh] flex flex-col bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-center justify-between gap-2 p-3 sm:p-5 border-b border-slate-100 bg-slate-50/70">
           <div className="min-w-0 flex-1">
@@ -261,7 +261,7 @@ export default function ProductCardPickerModal({
         </div>
 
         {/* Product Cards Grid */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 sm:p-5 bg-slate-50/50">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain overflow-x-hidden p-2.5 sm:p-5 bg-slate-50/50">
           {isProductsLoading && allProducts.length === 0 ? (
             <div className="py-20 text-center text-slate-400 space-y-3">
               <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-slate-900 border-r-transparent" />

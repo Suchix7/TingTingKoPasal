@@ -575,9 +575,9 @@ export default function ProductModal({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="max-h-[94dvh] w-full max-w-3xl overflow-auto rounded-2xl sm:max-h-[90dvh] sm:rounded-3xl border border-slate-200 bg-white shadow-2xl"
+          className="flex flex-col max-h-[92dvh] sm:max-h-[90dvh] w-full max-w-3xl overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-2xl"
         >
-          <div className="flex items-start justify-between border-b border-slate-200 px-4 py-4 sm:px-6 sm:py-5">
+          <div className="shrink-0 flex items-start justify-between border-b border-slate-200 px-4 py-4 sm:px-6 sm:py-5">
             <div>
               <h2 className="text-xl font-semibold text-slate-900">
                 {isEditMode ? t("Update Product") : t("Add Product")}
@@ -597,7 +597,7 @@ export default function ProductModal({
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6 px-4 py-5 sm:px-6 sm:py-6">
+          <form onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-6 px-4 py-5 sm:px-6 sm:py-6">
             {/* grid-cols-1 = minmax(0, 1fr): on phones the column must not grow
                 to fit wide content, or the whole form runs off the screen */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

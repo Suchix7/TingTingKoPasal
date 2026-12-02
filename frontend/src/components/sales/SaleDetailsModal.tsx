@@ -48,15 +48,15 @@ export default function SaleDetailsModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4"
     >
-      <div className="max-h-[90dvh] w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div className="flex flex-col max-h-[92dvh] sm:max-h-[90dvh] w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="shrink-0 flex items-center justify-between border-b border-gray-200 px-4 py-3 sm:px-6 sm:py-4">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900">
               {t("Sale Details")}
             </h2>
-            <p className="text-sm text-gray-500">
+            <p className="text-xs sm:text-sm text-gray-500">
               {t("Invoice, items, and payment history")}
             </p>
           </div>
@@ -69,7 +69,7 @@ export default function SaleDetailsModal({
           </button>
         </div>
 
-        <div className="max-h-[calc(90vh-72px)] overflow-y-auto p-6">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
           {isSaleLoading ? (
             <div className="space-y-6" aria-busy>
               <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">

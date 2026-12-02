@@ -263,10 +263,27 @@ function withPrices(cover, product, entries, staff, discountsActive = true) {
     })),
     variants: cover.variants.map((v) => {
       const mine = entries.filter((e) => e.variant.toLowerCase() === v.name.toLowerCase());
+      const mineLeft = mine.filter((e) => e.quantity > 0);
+      const minePriced = mineLeft.length ? mineLeft : mine;
+      const vPrices = priceRange(minePriced, activeOwn);
+      let vDiscount = {};
+      if (
+        discountsActive &&
+        (originalOwn > vPrices.price_min ||
+          minePriced.some(
+            (e) => (e.originalPrice || 0) > e.price || (e.discountPrice && e.discountPrice < e.price),
+          ))
+      ) {
+        const vOrig = originalPriceRange(minePriced, originalOwn || activeOwn);
+        if (vOrig.original_price_min > vPrices.price_min) {
+          vDiscount = vOrig;
+        }
+      }
       return {
         ...v,
-        ...priceRange(mine, own),
-        ...costs(mine),
+        ...vPrices,
+        ...vDiscount,
+        ...costs(minePriced),
         sizes: v.sizes.map((s) => ({
           ...s,
           ...linePrices(mine.filter((e) => e.part && fitsName(e, s.size))),
