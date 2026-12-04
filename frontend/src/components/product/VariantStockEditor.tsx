@@ -20,7 +20,7 @@ import {
 
 import type { ProductBatch } from "@/hooks/useProducts";
 import { useLang } from "@/lib/i18n";
-import { IPHONE_MODELS, compareModels, compareSizes } from "@/lib/phoneModels";
+import { IPHONE_MODELS, compareModels, compareSizes, expandModel } from "@/lib/phoneModels";
 
 // Stock split by size, by colour/style, or both (Camo: M 1, L 1, XL 1).
 // For mobile covers the second part is the phone model instead of a size
@@ -966,6 +966,24 @@ export default function VariantStockEditor({
                     <X size={15} />
                   </button>
                 </div>
+                {(() => {
+                  const linked = expandModel(m);
+                  return linked.length > 1 ? (
+                    <div className="mt-1 flex flex-wrap items-center gap-1 pl-2">
+                      <span className="text-[10px] font-medium text-slate-400">
+                        {t("Linked")}:
+                      </span>
+                      {linked.map((modelName) => (
+                        <span
+                          key={modelName}
+                          className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
+                        >
+                          {modelName}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null;
+                })()}
                 {perModel && (
                   <div className="mt-1 flex gap-2 pl-2">
                     {priceInput("sale", [cell(colour, m)], t("Sell"))}

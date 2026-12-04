@@ -28,6 +28,7 @@ import {
   type Product,
 } from "@/hooks/useProducts";
 import { useCategories } from "@/hooks/useCategories";
+import { expandModel } from "@/lib/phoneModels";
 import { useDebounced } from "@/hooks/useDebounced";
 import ProductModal from "@/components/product/modal";
 import DeleteConfirmModal from "@/components/layout/DeleteConfirmModal";
@@ -900,6 +901,24 @@ export default function ProductsPage() {
                                             <code className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">
                                               {batch.batch_number}
                                             </code>
+                                            {!batch.size &&
+                                              (() => {
+                                                const linked = expandModel(
+                                                  batch.model || batch.batch_number,
+                                                );
+                                                return linked.length > 1 ? (
+                                                  <div className="mt-1 flex flex-wrap gap-1">
+                                                    {linked.map((m) => (
+                                                      <span
+                                                        key={m}
+                                                        className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
+                                                      >
+                                                        {m}
+                                                      </span>
+                                                    ))}
+                                                  </div>
+                                                ) : null;
+                                              })()}
                                           </td>
                                           <td className="px-4 py-2">
                                             <span

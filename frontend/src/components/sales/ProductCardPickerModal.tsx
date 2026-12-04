@@ -16,6 +16,7 @@ import { Product, ProductBatch, useProducts } from "@/hooks/useProducts";
 import { useCategories } from "@/hooks/useCategories";
 import { useLang } from "@/lib/i18n";
 import { coverImage, linePhoto } from "@/components/catalog/image";
+import { expandModel } from "@/lib/phoneModels";
 import type { ProductBatchSelection } from "../layout/ProductBatchDropdown";
 
 type ProductCardPickerModalProps = {
@@ -96,7 +97,10 @@ export default function ProductCardPickerModal({
         const batchMatch = (product.batches || []).some((b) =>
           b.batch_number?.toLowerCase().includes(query) ||
           b.variant?.toLowerCase().includes(query) ||
-          b.size?.toLowerCase().includes(query)
+          b.size?.toLowerCase().includes(query) ||
+          expandModel(b.model || b.batch_number).some((m) =>
+            m.toLowerCase().includes(query),
+          )
         );
         return nameMatch || skuMatch || barcodeMatch || batchMatch;
       }

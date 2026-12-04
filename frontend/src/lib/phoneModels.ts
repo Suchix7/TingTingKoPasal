@@ -118,33 +118,35 @@ export function compareSizes(a: string, b: string): number {
   const ra = sizeRank(a);
   const rb = sizeRank(b);
   if (ra !== null || rb !== null) {
-    if (ra === null) return 1;
-    if (rb === null) return -1;
-    if (ra !== rb) return ra - rb;
+    if (ra !== null && rb !== null && ra !== rb) return ra - rb;
+    if (ra !== null && rb === null) return -1;
+    if (ra === null && rb !== null) return 1;
   }
-  const na = Number(a);
-  const nb = Number(b);
-  if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
-  return a.localeCompare(b, undefined, { numeric: true });
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 }
 
-// A filter list that can hold phone models or sizes: sizes S, M, L... first,
-// then phone models in order
+// Phone models or clothing sizes, whichever this is
 export function compareModelOrSize(a: string, b: string): number {
-  const sa = sizeRank(a) !== null;
-  const sb = sizeRank(b) !== null;
-  if (sa || sb) return compareSizes(a, b);
+  if (sizeRank(a) !== null || sizeRank(b) !== null) return compareSizes(a, b);
   return compareModels(a, b);
 }
 
 // One cover can fit several phones: "iPhone 12/13/14/15 Pro Max 14/15 Plus"
-// fits iPhone 12 Pro Max ... 15 Pro Max, 14 Plus and 15 Plus. Filters and
-// search work on these single phones. Same as the backend's utils/phoneFits.js.
-// "PM", "+" and friends, as typed on stock lines
-const SHORT_TIERS: Record<string, string> = { pm: "Pro Max", p: "Pro", "+": "Plus" };
-const TIER_WORDS: Record<string, string> = { pro: "Pro", max: "Max", plus: "Plus", mini: "mini", ultra: "Ultra", e: "e" };
+// fits iPhone 12 Pro Max, 13 Pro Max, 14 Pro Max, 15 Pro Max, 14 Plus and
+// 15 Plus. The filters and search work on these single phones, so picking
+// "iPhone 14 Plus" finds that cover and the combined name is never offered as
+// a filter of its own. Kept the same as the backend's utils/phoneFits.js.
 
-// one part of a slash list that names a phone number: 12, 14+, 13PM, X, XS, XR
+const SHORT_TIERS: Record<string, string> = { pm: "Pro Max", p: "Pro", "+": "Plus" };
+const TIER_WORDS: Record<string, string> = {
+  pro: "Pro",
+  max: "Max",
+  plus: "Plus",
+  mini: "mini",
+  ultra: "Ultra",
+  e: "e",
+};
+
 const NUMBER_PART = /^(\d+)(pm|p|\+|e)?$|^(x|xs|xr)$/i;
 const isNumberList = (word: string) => word.split("/").every((p) => p && NUMBER_PART.test(p));
 
@@ -156,25 +158,54 @@ const tidyTier = (text: string) =>
     .join(" ");
 
 // "iPhone 13/14/15 Pro" -> ["iPhone 13 Pro", "iPhone 14 Pro", "iPhone 15 Pro"];
+// "iPhone 13 Pro/14 Pro" -> ["iPhone 13 Pro", "iPhone 14 Pro"];
 // a name without "/" (or one we can't read) comes back as it is
 export function expandModel(name: string | null | undefined): string[] {
-  const text = String(name ?? "").trim().replace(/\s*\/\s*/g, "/").replace(/\s+/g, " ");
+  const text = String(name ?? "")
+    .trim()
+    .replace(/\s*\/\s*/g, "/")
+    .replace(/(\d)(pro|max|plus|mini|ultra)\b/gi, "$1 $2")
+    .replace(/\s+/g, " ");
   if (!text.includes("/")) return text ? [text] : [];
+
+  if (/[A-Za-z]+\/\d/.test(text)) {
+    const parts = text.split("/").map((p) => p.trim()).filter(Boolean);
+    const firstWords = parts[0].split(" ");
+    const brandIdx = firstWords.findIndex(isNumberList);
+    const brand =
+      brandIdx > 0
+        ? firstWords
+            .slice(0, brandIdx)
+            .map((w) => (w.toLowerCase() === "iphone" ? "iPhone" : w))
+            .join(" ")
+        : "";
+    const out: string[] = [];
+    for (const p of parts) {
+      const expanded = expandModel(brand && /^\d/.test(p) ? `${brand} ${p}` : p);
+      for (const item of expanded) {
+        if (!out.some((x) => x.toLowerCase() === item.toLowerCase())) out.push(item);
+      }
+    }
+    if (out.length) return out;
+  }
 
   const words = text.split(" ");
   const first = words.findIndex(isNumberList);
-  if (first <= 0) return fallback(text);
-  const brand = words
-    .slice(0, first)
-    .map((w) => (w.toLowerCase() === "iphone" ? "iPhone" : w))
-    .join(" ");
+  if (first < 0) return fallback(text);
+  const brand =
+    first > 0
+      ? words
+          .slice(0, first)
+          .map((w) => (w.toLowerCase() === "iphone" ? "iPhone" : w))
+          .join(" ")
+      : "";
 
   // "12/13 Pro Max 14/15 Plus" -> [{ parts: [12, 13], tier: "Pro Max" }, ...]
   const groups: { parts: string[]; tier: string[] }[] = [];
   for (const word of words.slice(first)) {
     const last = groups[groups.length - 1];
     if (isNumberList(word)) {
-      if (last && !last.tier.length) last.parts.push(...word.split("/"));
+      if (last && !last.tier.length && !word.includes("/")) last.parts.push(...word.split("/"));
       else groups.push({ parts: word.split("/"), tier: [] });
     } else {
       last.tier.push(word);
@@ -190,7 +221,8 @@ export function expandModel(name: string | null | undefined): string[] {
       const base = m[1] ?? m[3].toUpperCase();
       const own = m[2] ? (SHORT_TIERS[m[2].toLowerCase()] ?? m[2].toLowerCase()) : null;
       for (const tier of own ? [own] : tiers) {
-        const phone = `${brand} ${base}${tier === "e" ? "e" : tier ? ` ${tier}` : ""}`;
+        const prefix = brand ? `${brand} ` : "";
+        const phone = `${prefix}${base}${tier === "e" ? "e" : tier ? ` ${tier}` : ""}`;
         if (!out.some((x) => x.toLowerCase() === phone.toLowerCase())) out.push(phone);
       }
     }

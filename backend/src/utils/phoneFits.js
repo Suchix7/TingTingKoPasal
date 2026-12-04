@@ -20,25 +20,53 @@ const tidyTier = (text) =>
     .join(" ");
 
 // "iPhone 13/14/15 Pro" -> ["iPhone 13 Pro", "iPhone 14 Pro", "iPhone 15 Pro"];
+// "iPhone 13 Pro/14 Pro" -> ["iPhone 13 Pro", "iPhone 14 Pro"];
 // a name without "/" (or one we can't read) comes back as it is
 export function expandModel(name) {
-  const text = String(name ?? "").trim().replace(/\s*\/\s*/g, "/").replace(/\s+/g, " ");
+  const text = String(name ?? "")
+    .trim()
+    .replace(/\s*\/\s*/g, "/")
+    .replace(/(\d)(pro|max|plus|mini|ultra)\b/gi, "$1 $2")
+    .replace(/\s+/g, " ");
   if (!text.includes("/")) return text ? [text] : [];
+
+  // Handle full phrases separated by "/", e.g. "iPhone 13 Pro/14 Pro"
+  // where a tier word (letters) appears right before "/" and a number follows "/".
+  if (/[A-Za-z]+\/\d/.test(text)) {
+    const parts = text.split("/").map((p) => p.trim()).filter(Boolean);
+    const firstWords = parts[0].split(" ");
+    const brandIdx = firstWords.findIndex(isNumberList);
+    const brand = brandIdx > 0
+      ? firstWords.slice(0, brandIdx).map((w) => (w.toLowerCase() === "iphone" ? "iPhone" : w)).join(" ")
+      : "";
+    const out = [];
+    for (const p of parts) {
+      const expanded = expandModel(
+        brand && /^\d/.test(p) ? `${brand} ${p}` : p,
+      );
+      for (const item of expanded) {
+        if (!out.some((x) => x.toLowerCase() === item.toLowerCase())) out.push(item);
+      }
+    }
+    if (out.length) return out;
+  }
 
   const words = text.split(" ");
   const first = words.findIndex(isNumberList);
-  if (first <= 0) return fallback(text);
-  const brand = words
-    .slice(0, first)
-    .map((w) => (w.toLowerCase() === "iphone" ? "iPhone" : w))
-    .join(" ");
+  if (first < 0) return fallback(text);
+  const brand = first > 0
+    ? words
+        .slice(0, first)
+        .map((w) => (w.toLowerCase() === "iphone" ? "iPhone" : w))
+        .join(" ")
+    : "";
 
   // "12/13 Pro Max 14/15 Plus" -> [{ parts: [12, 13], tier: "Pro Max" }, ...]
   const groups = [];
   for (const word of words.slice(first)) {
     const last = groups[groups.length - 1];
     if (isNumberList(word)) {
-      if (last && !last.tier.length) last.parts.push(...word.split("/"));
+      if (last && !last.tier.length && !word.includes("/")) last.parts.push(...word.split("/"));
       else groups.push({ parts: word.split("/"), tier: [] });
     } else {
       last.tier.push(word);
@@ -54,7 +82,8 @@ export function expandModel(name) {
       const base = m[1] ?? m[3].toUpperCase();
       const own = m[2] ? (SHORT_TIERS[m[2].toLowerCase()] ?? m[2].toLowerCase()) : null;
       for (const tier of own ? [own] : tiers) {
-        const phone = `${brand} ${base}${tier === "e" ? "e" : tier ? ` ${tier}` : ""}`;
+        const prefix = brand ? `${brand} ` : "";
+        const phone = `${prefix}${base}${tier === "e" ? "e" : tier ? ` ${tier}` : ""}`;
         if (!out.some((x) => x.toLowerCase() === phone.toLowerCase())) out.push(phone);
       }
     }
