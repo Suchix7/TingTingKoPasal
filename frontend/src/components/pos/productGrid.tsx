@@ -166,7 +166,7 @@ export default function ProductGrid({
         }
 
         // Add to cart
-        addToCart(product, product.sale_price);
+        addToCart(product);
         showScanConfirmation(product);
       }
 
@@ -258,7 +258,7 @@ export default function ProductGrid({
     if (product.batches && product.batches.length > 0) {
       setBatchSelectionProduct(product);
     } else {
-      addToCart(product, product.sale_price);
+      addToCart(product);
     }
   };
 
@@ -334,7 +334,7 @@ export default function ProductGrid({
         toast.error(`${tn(product.product_name)} ${t("is out of stock")}`);
         return;
       }
-      addToCart(product, product.sale_price);
+      addToCart(product);
       showScanConfirmation(product);
       setIsBarcodeScannerOpen(false);
     }

@@ -19,6 +19,7 @@ import { useLang } from "@/lib/i18n";
 import Tn from "@/components/layout/Tn";
 import { Skeleton } from "@/components/layout/Skeleton";
 import { coverImage, linePhoto } from "@/components/catalog/image";
+import { getActiveProductPrice } from "@/lib/pricing";
 
 export type ProductBatchSelection = {
   productId: string | null;
@@ -171,7 +172,7 @@ export function ProductBatchDropdown({
       productId: product.id,
       batchId: null,
       productName: product.product_name,
-      salePrice: product.sale_price,
+      salePrice: getActiveProductPrice(product).price,
       costPrice: product.cost_price,
       photoUrl: linePhoto(product, null),
     });
@@ -184,7 +185,7 @@ export function ProductBatchDropdown({
       productName: product.product_name,
       batchNumber: batch.batch_number,
       quantity: batch.quantity,
-      salePrice: batch.sale_price,
+      salePrice: getActiveProductPrice(product, batch).price,
       costPrice: batch.cost_price,
       photoUrl: linePhoto(product, batch),
     });

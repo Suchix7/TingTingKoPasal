@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/layout/Skeleton";
 import Tn from "@/components/layout/Tn";
 import { useLang } from "@/lib/i18n";
 import { compareModelOrSize, fitsPhone } from "@/lib/phoneModels";
+import { getActiveProductPrice } from "@/lib/pricing";
 interface BatchSelectionModalProps {
   product: Product;
   onSelect: (unitPrice: number, batchId?: string) => void;
@@ -95,7 +96,7 @@ export default function BatchSelectionModal({
     }).format(Number(value || 0));
 
   const priceRange = (lines: ProductBatch[]) => {
-    const prices = lines.map((l) => l.sale_price);
+    const prices = lines.map((l) => getActiveProductPrice(product, l).price);
     const lo = Math.min(...prices);
     const hi = Math.max(...prices);
     return lo === hi ? money(lo) : `${money(lo)} – ${money(hi)}`;
@@ -104,8 +105,9 @@ export default function BatchSelectionModal({
     lines.reduce((sum, l) => sum + Number(l.quantity || 0), 0);
 
   const pickColour = (c: (typeof colours)[number]) => {
-    if (c.lines.length === 1) onSelect(c.lines[0].sale_price, c.lines[0].id);
-    else setPicked(c.name);
+    if (c.lines.length === 1) {
+      onSelect(getActiveProductPrice(product, c.lines[0]).price, c.lines[0].id);
+    } else setPicked(c.name);
   };
   const shownPhoto = colour
     ? colour.photo
@@ -227,10 +229,12 @@ export default function BatchSelectionModal({
                 {colour.name}
               </p>
               <div className="grid grid-cols-2 gap-2">
-                {colour.lines.map((line) => (
+                {colour.lines.map((line) => {
+                  const active = getActiveProductPrice(product, line);
+                  return (
                   <button
                     key={line.id}
-                    onClick={() => onSelect(line.sale_price, line.id)}
+                    onClick={() => onSelect(active.price, line.id)}
                     className="cursor-pointer rounded-xl border-2 border-slate-200 bg-white p-3 text-left transition-all hover:border-blue-400 hover:shadow-md"
                   >
                     <p className="truncate font-semibold text-slate-900">
@@ -238,7 +242,7 @@ export default function BatchSelectionModal({
                     </p>
                     <div className="mt-1 flex items-baseline justify-between gap-2">
                       <span className="font-bold text-slate-900">
-                        {money(line.sale_price)}
+                        {money(active.price)}
                       </span>
                       <span
                         className={`text-xs ${line.quantity <= 5 ? "font-medium text-amber-700" : "text-slate-500"}`}
@@ -247,7 +251,8 @@ export default function BatchSelectionModal({
                       </span>
                     </div>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </>
           ) : batches.length > 0 ? (

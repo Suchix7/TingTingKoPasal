@@ -57,6 +57,7 @@ async function loadModelsByProduct() {
       quantity: Math.max(Number(b.quantity) || 0, 0),
       price: Number(b.salePrice) || 0,
       cost: Number(b.costPrice) || 0,
+      discountPrice: Number(b.discountPrice) || 0,
       originalPrice: Number(b.originalPrice) || 0,
       // order set in the stock editor (null for lines saved before it)
       position: b.position ?? null,
@@ -226,9 +227,53 @@ function withPrices(cover, product, entries, staff, discountsActive = true) {
     }
   }
 
+  // Resolve each stock line's active selling price & original price.
+  // If a batch has its own discount/original price, use it; otherwise if the
+  // product has a discount and the batch uses the product's regular price,
+  // apply the product's discount to that batch too.
+  const resolvedEntries = entries.map((e) => {
+    const rawPrice = Number(e.price) || 0;
+    const rawDiscount = Number(e.discountPrice) || 0;
+    const rawOriginal = Number(e.originalPrice) || 0;
+
+    if (!discountsActive) {
+      return {
+        ...e,
+        price: rawOriginal > rawPrice ? rawOriginal : rawPrice || own,
+        originalPrice: 0,
+      };
+    }
+
+    if (rawDiscount > 0 && (rawPrice === 0 || rawDiscount < rawPrice)) {
+      return {
+        ...e,
+        price: rawDiscount,
+        originalPrice: rawPrice || originalOwn || own,
+      };
+    }
+
+    if (rawOriginal > rawPrice && rawPrice > 0) {
+      return {
+        ...e,
+        price: rawPrice,
+        originalPrice: rawOriginal,
+      };
+    }
+
+    if (originalOwn > activeOwn && (rawPrice === 0 || rawPrice === own || rawPrice === originalOwn)) {
+      return {
+        ...e,
+        price: activeOwn,
+        originalPrice: originalOwn,
+      };
+    }
+
+    return e;
+  });
+
   // price the range on what is left; everything when it is all sold out
-  const left = entries.filter((e) => e.quantity > 0);
-  const priced = left.length ? left : entries;
+  const left = resolvedEntries.filter((e) => e.quantity > 0);
+  const priced = left.length ? left : resolvedEntries;
   const costs = (lines) => (staff ? costRange(lines, ownCost) : {});
   const linePrices = (lines) => ({
     price: priceRange(lines, activeOwn).price_min,
@@ -240,9 +285,7 @@ function withPrices(cover, product, entries, staff, discountsActive = true) {
   if (
     discountsActive &&
     (originalOwn > pricesObj.price_min ||
-      entries.some(
-        (e) => (e.originalPrice || 0) > e.price || (e.discountPrice && e.discountPrice < e.price),
-      ))
+      priced.some((e) => (e.originalPrice || 0) > e.price))
   ) {
     const origRange = originalPriceRange(priced, originalOwn || activeOwn);
     if (origRange.original_price_min > pricesObj.price_min) {
@@ -259,10 +302,10 @@ function withPrices(cover, product, entries, staff, discountsActive = true) {
     ...costs(priced),
     models: cover.models.map((m) => ({
       ...m,
-      ...linePrices(entries.filter((e) => fitsName(e, m.model))),
+      ...linePrices(resolvedEntries.filter((e) => fitsName(e, m.model))),
     })),
     variants: cover.variants.map((v) => {
-      const mine = entries.filter((e) => e.variant.toLowerCase() === v.name.toLowerCase());
+      const mine = resolvedEntries.filter((e) => e.variant.toLowerCase() === v.name.toLowerCase());
       const mineLeft = mine.filter((e) => e.quantity > 0);
       const minePriced = mineLeft.length ? mineLeft : mine;
       const vPrices = priceRange(minePriced, activeOwn);
@@ -270,9 +313,7 @@ function withPrices(cover, product, entries, staff, discountsActive = true) {
       if (
         discountsActive &&
         (originalOwn > vPrices.price_min ||
-          minePriced.some(
-            (e) => (e.originalPrice || 0) > e.price || (e.discountPrice && e.discountPrice < e.price),
-          ))
+          minePriced.some((e) => (e.originalPrice || 0) > e.price))
       ) {
         const vOrig = originalPriceRange(minePriced, originalOwn || activeOwn);
         if (vOrig.original_price_min > vPrices.price_min) {

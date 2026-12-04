@@ -17,6 +17,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { useLang } from "@/lib/i18n";
 import { coverImage, linePhoto } from "@/components/catalog/image";
 import { expandModel } from "@/lib/phoneModels";
+import { getActiveProductPrice } from "@/lib/pricing";
 import type { ProductBatchSelection } from "../layout/ProductBatchDropdown";
 
 type ProductCardPickerModalProps = {
@@ -150,10 +151,7 @@ export default function ProductCardPickerModal({
       batchToUse = firstInStock || selectedProduct.batches[0];
     }
 
-    const price =
-      batchToUse?.sale_price !== undefined
-        ? batchToUse.sale_price
-        : selectedProduct.sale_price;
+    const price = getActiveProductPrice(selectedProduct, batchToUse).price;
 
     const cost =
       batchToUse?.cost_price !== undefined
@@ -344,14 +342,21 @@ export default function ProductCardPickerModal({
                       )}
 
                       <div className="mt-auto pt-1.5 flex flex-wrap items-baseline justify-between gap-1 min-w-0">
-                        <span className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
-                          Rs. {Number(product.sale_price).toLocaleString()}
-                        </span>
-                        {product.original_price && product.original_price > product.sale_price && (
-                          <span className="text-3xs sm:text-2xs text-slate-400 line-through hidden sm:inline">
-                            Rs. {Number(product.original_price).toLocaleString()}
-                          </span>
-                        )}
+                        {(() => {
+                          const p = getActiveProductPrice(product);
+                          return (
+                            <>
+                              <span className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                                Rs. {p.price.toLocaleString()}
+                              </span>
+                              {p.hasDiscount && (
+                                <span className="text-3xs sm:text-2xs text-slate-400 line-through hidden sm:inline">
+                                  Rs. {p.regular.toLocaleString()}
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     </div>
 
@@ -431,11 +436,7 @@ export default function ProductCardPickerModal({
                   </div>
                   <p className="text-3xs sm:text-xs text-slate-600 font-medium truncate">
                     Rs.{" "}
-                    {Number(
-                      selectedBatch?.sale_price !== undefined
-                        ? selectedBatch.sale_price
-                        : selectedProduct.sale_price,
-                    ).toLocaleString()}{" "}
+                    {getActiveProductPrice(selectedProduct, selectedBatch).price.toLocaleString()}{" "}
                     • Stock:{" "}
                     {selectedBatch
                       ? selectedBatch.quantity

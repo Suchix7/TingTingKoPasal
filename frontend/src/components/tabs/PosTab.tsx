@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useProducts, useProductModels } from "@/hooks/useProducts";
+import { getActiveProductPrice } from "@/lib/pricing";
 import { compareModelOrSize } from "@/lib/phoneModels";
 import { usePaymentMethods } from "@/hooks/usePaymentMethods";
 import { useCreateSale, useUploadSalePaymentProof } from "@/hooks/useSales";
@@ -288,17 +289,18 @@ export default function PointOfSalesPage() {
       ? product.batches?.find((b) => b.id === batchId)
       : null;
 
-    const hasDiscount = Boolean(
-      !unitPrice &&
-        product.discount_price != null &&
-        product.discount_price > 0 &&
-        product.discount_price < product.sale_price,
-    );
-    const regular = unitPrice || selectedBatch?.sale_price || product.sale_price;
-    const finalPrice = hasDiscount
-      ? (product.discount_price as number)
-      : regular;
-    const discountAmount = hasDiscount ? Math.max(regular - finalPrice, 0) : 0;
+    const active = getActiveProductPrice(product, selectedBatch);
+    const hasCustomPrice =
+      unitPrice !== undefined &&
+      unitPrice > 0 &&
+      unitPrice !== active.regular &&
+      unitPrice !== active.price;
+    const hasDiscount = !hasCustomPrice && active.hasDiscount;
+    const regular = hasCustomPrice ? unitPrice : active.regular;
+    const finalPrice = hasCustomPrice ? unitPrice : active.price;
+    const discountAmount = hasDiscount
+      ? Math.max(regular - finalPrice, 0)
+      : 0;
 
     const costPrice = selectedBatch?.cost_price ?? product.cost_price;
 
