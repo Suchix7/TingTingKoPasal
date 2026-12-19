@@ -24,6 +24,12 @@ export const cleanWhatsapp = (value) => {
   return digits.length >= 7 && digits.length <= 15 ? digits : "";
 };
 
+export const isDiscountsActive = (doc) => {
+  if (doc?.discountsEnabled === false) return false;
+  if (doc?.saleEndsAt && Date.now() > new Date(doc.saleEndsAt).getTime()) return false;
+  return true;
+};
+
 const toApiStore = (doc) => ({
   id: doc._id.toString(),
   store_name: doc.storeName,
@@ -34,6 +40,8 @@ const toApiStore = (doc) => ({
   whatsapp: doc.whatsapp !== undefined ? doc.whatsapp : cleanWhatsapp(doc.phone),
   pan_vat_number: doc.panVatNumber,
   discounts_enabled: doc.discountsEnabled !== false,
+  discounts_active: isDiscountsActive(doc),
+  sale_ends_at: doc.saleEndsAt || null,
   created_at: doc.createdAt,
   updated_at: doc.updatedAt,
 });

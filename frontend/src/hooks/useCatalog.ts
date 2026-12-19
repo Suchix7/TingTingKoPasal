@@ -72,6 +72,8 @@ export type CatalogCategory = {
   photo_url: string;
   // products here are stocked per size (S, M, L) rather than per phone model
   has_sizes?: boolean;
+  has_discount?: boolean;
+  max_discount_pct?: number;
 };
 
 export type CatalogFilters = {
@@ -162,6 +164,8 @@ export type CatalogStore = {
   // WhatsApp number with country code for the message button ("" = no button)
   whatsapp?: string;
   discounts_enabled?: boolean;
+  discounts_active?: boolean;
+  sale_ends_at?: string | null;
 };
 
 export function useCatalogStore() {

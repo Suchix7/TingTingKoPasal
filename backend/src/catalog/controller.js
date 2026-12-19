@@ -3,7 +3,7 @@ import Product from "../models/Product.js";
 import ProductBatch from "../models/ProductBatch.js";
 import Category from "../models/Category.js";
 import StoreInfo from "../models/StoreInfo.js";
-import { DEFAULT_INSTAGRAM, cleanWhatsapp } from "../store-info/controller.js";
+import { DEFAULT_INSTAGRAM, cleanWhatsapp, isDiscountsActive } from "../store-info/controller.js";
 import { coverIndex, productMedia } from "../utils/media.js";
 import { compareModels, compareSizes, lineParts } from "../utils/stockLines.js";
 import { modelScore, suggestModels, tokenize } from "./search.js";
@@ -485,8 +485,8 @@ export const getCovers = async (req, res) => {
       Product.countDocuments(filter),
     ]);
 
-    const store = await StoreInfo.findOne().select("discountsEnabled").lean();
-    const discountsActive = store?.discountsEnabled !== false;
+    const store = await StoreInfo.findOne().select("discountsEnabled saleEndsAt").lean();
+    const discountsActive = isDiscountsActive(store);
 
     return res.json({
       success: true,
@@ -518,8 +518,8 @@ export const getCover = async (req, res) => {
     const prices = canSeePrices(req);
     if (prices) noSharedCache(res);
     else publicCache(req, res);
-    const store = await StoreInfo.findOne().select("discountsEnabled").lean();
-    const discountsActive = store?.discountsEnabled !== false;
+    const store = await StoreInfo.findOne().select("discountsEnabled saleEndsAt").lean();
+    const discountsActive = isDiscountsActive(store);
     const modelMap = await modelsByProduct();
     return res.json({
       success: true,
@@ -578,24 +578,56 @@ export const getCategories = async (req, res) => {
     const modelMap = await modelsByProduct();
     const available = await inStockProductIds(modelMap);
 
+    const store = await StoreInfo.findOne().select("discountsEnabled saleEndsAt").lean();
+    const discountsActive = isDiscountsActive(store);
+
     const products = await Product.find({
       ...baseFilter(),
       categoryId: { $ne: null },
     })
-      .select("photoUrl categoryId")
+      .select("photoUrl categoryId salePrice discountPrice originalPrice")
       .sort({ createdAt: -1 })
       .lean();
 
     const stats = new Map();
     for (const p of products) {
       const key = String(p.categoryId);
-      const s = stats.get(key) || { count: 0, photo_url: null };
+      const s = stats.get(key) || { count: 0, photo_url: null, has_discount: false, max_discount_pct: 0 };
       s.count += 1;
+      const isAvail = available.has(String(p._id));
       // sample photo: prefer something that is actually available
-      if (!s.photo_url || (!s.available && available.has(String(p._id)))) {
+      if (!s.photo_url || (!s.available && isAvail)) {
         s.photo_url = p.photoUrl;
-        s.available = available.has(String(p._id));
+        s.available = isAvail;
       }
+
+      if (discountsActive && isAvail) {
+        const own = Number(p.salePrice) || 0;
+        const ownDisc = Number(p.discountPrice) || 0;
+        const ownOrig = Number(p.originalPrice) || 0;
+        let pct = 0;
+        if (own > 0 && ownDisc > 0 && ownDisc < own) {
+          pct = Math.round(((own - ownDisc) / own) * 100);
+        } else if (ownOrig > own && own > 0) {
+          pct = Math.round(((ownOrig - own) / ownOrig) * 100);
+        }
+        const entries = modelMap.get(String(p._id)) || [];
+        for (const e of inStockOnly(entries)) {
+          const ep = Number(e.price) || 0;
+          const ed = Number(e.discountPrice) || 0;
+          const eo = Number(e.originalPrice) || 0;
+          if (ep > 0 && ed > 0 && ed < ep) {
+            pct = Math.max(pct, Math.round(((ep - ed) / ep) * 100));
+          } else if (eo > ep && ep > 0) {
+            pct = Math.max(pct, Math.round(((eo - ep) / eo) * 100));
+          }
+        }
+        if (pct > 0) {
+          s.has_discount = true;
+          s.max_discount_pct = Math.max(s.max_discount_pct, pct);
+        }
+      }
+
       stats.set(key, s);
     }
 
@@ -604,16 +636,21 @@ export const getCategories = async (req, res) => {
       .lean();
     return res.json({
       success: true,
-      data: categories.map((c) => ({
-        id: String(c._id),
-        name: c.categoryName,
-        // shown when the price page is read in Chinese
-        name_zh: c.categoryNameZh || "",
-        count: stats.get(String(c._id)).count,
-        photo_url: c.thumbnailUrl || stats.get(String(c._id)).photo_url,
-        // stock lines in this category are sizes, not phone models
-        has_sizes: (c.sizes || []).length > 0,
-      })),
+      data: categories.map((c) => {
+        const s = stats.get(String(c._id));
+        return {
+          id: String(c._id),
+          name: c.categoryName,
+          // shown when the price page is read in Chinese
+          name_zh: c.categoryNameZh || "",
+          count: s.count,
+          photo_url: c.thumbnailUrl || s.photo_url,
+          // stock lines in this category are sizes, not phone models
+          has_sizes: (c.sizes || []).length > 0,
+          has_discount: Boolean(s.has_discount),
+          max_discount_pct: s.max_discount_pct || 0,
+        };
+      }),
     });
   } catch (error) {
     console.error("Catalog categories error:", error);
@@ -625,7 +662,7 @@ export const getCategories = async (req, res) => {
 export const getStore = async (req, res) => {
   try {
     publicCache(req, res);
-    const store = await StoreInfo.findOne().select("storeName address phone mapUrl instagram whatsapp discountsEnabled").lean();
+    const store = await StoreInfo.findOne().select("storeName address phone mapUrl instagram whatsapp discountsEnabled saleEndsAt").lean();
     return res.json({
       success: true,
       data: {
@@ -637,6 +674,8 @@ export const getStore = async (req, res) => {
         instagram: store?.instagram ?? DEFAULT_INSTAGRAM,
         whatsapp: store?.whatsapp !== undefined ? store.whatsapp : cleanWhatsapp(store?.phone),
         discounts_enabled: store?.discountsEnabled !== false,
+        discounts_active: isDiscountsActive(store),
+        sale_ends_at: store?.saleEndsAt || null,
       },
     });
   } catch (error) {

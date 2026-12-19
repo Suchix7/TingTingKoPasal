@@ -14,6 +14,8 @@ const storeInfoSchema = new mongoose.Schema(
     panVatNumber: { type: String, default: "" },
     // When enabled, customer shop shows promotional banner and crossed-out discount prices
     discountsEnabled: { type: Boolean, default: true },
+    // Optional end timestamp for the active seasonal sale (null = no expiry)
+    saleEndsAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

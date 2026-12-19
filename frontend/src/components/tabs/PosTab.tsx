@@ -192,6 +192,10 @@ export default function PointOfSalesPage() {
 
   const { data: storeData } = useStore();
   const store = storeData?.data || null;
+  const discountsActive =
+    (store as { discounts_active?: boolean; discounts_enabled?: boolean } | null)
+      ?.discounts_active ??
+    store?.discounts_enabled !== false;
 
   const { data: paymentMethodsData, isLoading: paymentMethodsLoading } =
     usePaymentMethods(1, 100, "Active");
@@ -295,9 +299,13 @@ export default function PointOfSalesPage() {
       unitPrice > 0 &&
       unitPrice !== active.regular &&
       unitPrice !== active.price;
-    const hasDiscount = !hasCustomPrice && active.hasDiscount;
+    const hasDiscount = discountsActive && !hasCustomPrice && active.hasDiscount;
     const regular = hasCustomPrice ? unitPrice : active.regular;
-    const finalPrice = hasCustomPrice ? unitPrice : active.price;
+    const finalPrice = hasCustomPrice
+      ? unitPrice
+      : discountsActive
+        ? active.price
+        : active.regular;
     const discountAmount = hasDiscount
       ? Math.max(regular - finalPrice, 0)
       : 0;

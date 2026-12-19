@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Gift,
   Images,
   MapPin,
   Play,
@@ -37,6 +38,8 @@ import axiosInstance from "@/lib/axiosInstance";
 import CoverViewer from "./CoverViewer";
 import FilterSheet from "./FilterSheet";
 import ShopSplash from "./ShopSplash";
+import ChristmasBanner from "./ChristmasBanner";
+import Snowfall from "./Snowfall";
 
 const inStockModels = (c: Cover) => c.models.filter((m) => m.quantity > 0);
 
@@ -217,6 +220,14 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
     categories.filter((c) => c.has_sizes).map((c) => c.id),
   );
   const activeCount = models.length;
+  const showFestive =
+    !priceView && (store?.discounts_active ?? store?.discounts_enabled !== false);
+
+  const scrollToShop = () => {
+    document
+      .querySelector("main")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className="min-h-dvh bg-gray-50">
@@ -226,7 +237,14 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
         error={categoriesError && !categoriesFetching}
         onRetry={() => refetchCategories()}
       />
-      <header className="border-b border-gray-200 bg-white/95 backdrop-blur pt-[env(safe-area-inset-top)]">
+      {showFestive && <Snowfall />}
+      {showFestive && (
+        <ChristmasBanner
+          onExplore={scrollToShop}
+          endsAt={store?.sale_ends_at}
+        />
+      )}
+      <header className={`border-b border-gray-200 bg-white/95 backdrop-blur ${showFestive ? "" : "pt-[env(safe-area-inset-top)]"}`}>
         {priceView && (
           <div className="bg-emerald-600 text-white">
             <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-1.5 text-xs">
@@ -808,8 +826,22 @@ function CategoryMenu({
               key={c.id}
               type="button"
               onClick={() => onPick(c.id)}
-              className="group relative aspect-square overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 active:scale-[0.98]"
+              className={`group relative aspect-square overflow-hidden rounded-2xl bg-white shadow-sm active:scale-[0.98] ${
+                c.has_discount
+                  ? "ring-2 ring-red-700/55 shadow-md shadow-red-950/10"
+                  : "ring-1 ring-gray-200"
+              }`}
             >
+              {c.has_discount && (
+                <span className="absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-red-800 to-red-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md ring-1 ring-amber-200/70">
+                  <Gift className="gift-wiggle h-3.5 w-3.5 shrink-0 text-amber-200" />
+                  <span>
+                    {c.max_discount_pct && c.max_discount_pct > 0
+                      ? `Up to ${c.max_discount_pct}% Off`
+                      : "Holiday Sale"}
+                  </span>
+                </span>
+              )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={coverImage(c.photo_url, 480)}
