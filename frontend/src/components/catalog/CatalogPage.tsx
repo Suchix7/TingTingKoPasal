@@ -237,6 +237,11 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
         ready={categoriesReady}
         error={categoriesError && !categoriesFetching}
         onRetry={() => refetchCategories()}
+        festive={
+          !priceView &&
+          Date.now() <= new Date("2026-12-25T23:59:59+05:45").getTime() &&
+          store?.discounts_enabled !== false
+        }
       />
       {showFestive && <Snowfall />}
       {showFestive && <ChristmasMusic />}
