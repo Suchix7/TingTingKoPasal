@@ -29,6 +29,7 @@ const MELODY: [number, number][] = [
 ];
 
 const BEAT_MS = 320; // gentle, relaxed tempo (~187ms? 320ms per quarter-ish feel -> cozy)
+const START_DELAY_MS = 2500; // wait ~2.5s after opening the website before starting music
 
 export default function ChristmasMusic() {
   const [muted, setMuted] = useState(false);
@@ -160,18 +161,40 @@ export default function ChristmasMusic() {
       }
     };
 
-    // Attempt immediate start; iOS Safari/Chrome unlock on touchend/click
-    startAudio(false);
+    let delayElapsed = false;
 
-    const unlock = () => {
-      if (!mutedRef.current) startAudio(true);
+    // Wait 2.5s after opening the website before starting playback
+    const delayTimer = setTimeout(() => {
+      delayElapsed = true;
+      if (!cancelled && !mutedRef.current) {
+        startAudio(false);
+      }
+    }, START_DELAY_MS);
+
+    const unlock = async () => {
+      if (mutedRef.current) return;
+      if (!delayElapsed) {
+        // Still unlock/prime iOS AudioContext synchronously during the gesture,
+        // but hold off starting the melody until START_DELAY_MS has elapsed.
+        const ctx = ensureContext();
+        if (ctx) {
+          primeIosAudio(ctx);
+          if (ctx.state !== "running") {
+            try {
+              await ctx.resume();
+            } catch {}
+          }
+        }
+        return;
+      }
+      startAudio(true);
     };
 
     const onVisibility = () => {
       if (document.hidden) {
         stopLoop();
         ctxRef.current?.suspend().catch(() => {});
-      } else if (!mutedRef.current) {
+      } else if (delayElapsed && !mutedRef.current) {
         startAudio(false);
       }
     };
@@ -183,6 +206,7 @@ export default function ChristmasMusic() {
 
     return () => {
       cancelled = true;
+      clearTimeout(delayTimer);
       stopLoop();
       window.removeEventListener("touchend", unlock);
       window.removeEventListener("click", unlock);
