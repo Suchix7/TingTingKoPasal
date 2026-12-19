@@ -162,11 +162,11 @@ export default function ShopSplash({
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo.png"
+            src={festive ? "/logo_christmas.png" : "/logo.png"}
             alt="Ting Ting ko pasal"
             width={176}
             height={176}
-            className={`absolute inset-[10px] h-[calc(100%-20px)] w-[calc(100%-20px)] rounded-full ${
+            className={`absolute inset-[10px] h-[calc(100%-20px)] w-[calc(100%-20px)] rounded-full object-cover ${
               error ? "" : "splash-breathe"
             }`}
             draggable={false}

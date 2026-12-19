@@ -231,7 +231,13 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
   };
 
   return (
-    <div className="min-h-dvh bg-gray-50">
+    <div
+      className={`min-h-dvh ${
+        showFestive
+          ? "bg-gradient-to-b from-[#fff5f5] via-[#fef2f2]/60 to-[#f9fafb]"
+          : "bg-gray-50"
+      }`}
+    >
       <ShopSplash
         t={t}
         ready={categoriesReady}
@@ -252,7 +258,13 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
           endsAt={store?.sale_ends_at}
         />
       )}
-      <header className={`border-b border-gray-200 bg-white/95 backdrop-blur ${showFestive ? "" : "pt-[env(safe-area-inset-top)]"}`}>
+      <header
+        className={`backdrop-blur ${
+          showFestive
+            ? "border-b border-red-900/10 bg-gradient-to-b from-[#fff8f6] to-white/95"
+            : "border-b border-gray-200 bg-white/95 pt-[env(safe-area-inset-top)]"
+        }`}
+      >
         {priceView && (
           <div className="bg-emerald-600 text-white">
             <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-1.5 text-xs">
@@ -316,11 +328,13 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/logo.png"
+              src={showFestive ? "/logo_christmas.png" : "/logo.png"}
               alt="Ting Ting ko pasal"
               width={56}
               height={56}
-              className="h-14 w-14 shrink-0 rounded-full sm:h-16 sm:w-16"
+              className={`h-14 w-14 shrink-0 rounded-full object-cover sm:h-16 sm:w-16 ${
+                showFestive ? "ring-2 ring-red-800/25 shadow-sm" : ""
+              }`}
             />
             <div className="min-w-0 max-w-full px-10">
               <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-gray-900 sm:text-lg">
@@ -335,7 +349,13 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
           </div>
 
           {(store?.address || store?.phone) && (
-            <div className="mb-3 mt-3 flex items-center justify-between gap-3 rounded-xl bg-gray-50 px-3 py-2 text-xs ring-1 ring-gray-200">
+            <div
+              className={`mb-3 mt-3 flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-xs ${
+                showFestive
+                  ? "bg-red-50/70 ring-1 ring-red-900/10"
+                  : "bg-gray-50 ring-1 ring-gray-200"
+              }`}
+            >
               {store?.address && (
                 <a
                   href={
