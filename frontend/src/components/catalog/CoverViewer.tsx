@@ -197,6 +197,9 @@ export default function CoverViewer({
                 <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white shadow-sm">
                   -{Math.round(((activeOrigMin - activePriceMin) / activeOrigMin) * 100)}%
                 </span>
+                <span className="rounded-full bg-gradient-to-r from-red-700 to-red-800 px-2.5 py-0.5 text-xs font-bold text-amber-200 ring-1 ring-amber-200/45 shadow-sm">
+                  Save Rs. {Math.round(activeOrigMin - activePriceMin).toLocaleString()}
+                </span>
               </>
             )}
           </p>

@@ -46,6 +46,7 @@ export default function ChristmasBanner({
   if (!timeLeft || timeLeft.isExpired) return null;
 
   const pad = (n: number) => String(n).padStart(2, "0");
+  const isFinalDay = timeLeft.days === 0;
 
   return (
     <div
@@ -69,8 +70,14 @@ export default function ChristmasBanner({
             <Snowflake className="h-3 w-3 animate-[spin_10s_linear_infinite] text-white" />
             <span>Christmas Sale</span>
           </span>
-          <span className="text-[11px] sm:text-xs font-medium text-white/90 truncate">
-            Ends Dec 25
+          <span
+            className={`text-[11px] sm:text-xs truncate ${
+              isFinalDay
+                ? "font-semibold text-amber-200"
+                : "font-medium text-white/90"
+            }`}
+          >
+            {isFinalDay ? "Final Hours — Ends Tonight" : "Ends Dec 25"}
           </span>
         </div>
 
@@ -85,15 +92,29 @@ export default function ChristmasBanner({
                 <span className="text-white/60">:</span>
               </>
             )}
-            <span className="rounded-md bg-black/25 ring-1 ring-white/20 px-1.5 py-0.5 shrink-0">
+            <span
+              className={`rounded-md bg-black/25 px-1.5 py-0.5 shrink-0 ${
+                isFinalDay ? "ring-1 ring-amber-200/55" : "ring-1 ring-white/20"
+              }`}
+            >
               {pad(timeLeft.hours)}h
             </span>
             <span className="text-white/60">:</span>
-            <span className="rounded-md bg-black/25 ring-1 ring-white/20 px-1.5 py-0.5 shrink-0">
+            <span
+              className={`rounded-md bg-black/25 px-1.5 py-0.5 shrink-0 ${
+                isFinalDay ? "ring-1 ring-amber-200/55" : "ring-1 ring-white/20"
+              }`}
+            >
               {pad(timeLeft.minutes)}m
             </span>
             <span className="text-white/60">:</span>
-            <span className="rounded-md bg-white text-red-900 px-1.5 py-0.5 font-extrabold shadow-xs shrink-0">
+            <span
+              className={`rounded-md px-1.5 py-0.5 font-extrabold shadow-xs shrink-0 ${
+                isFinalDay
+                  ? "bg-amber-200 text-red-950 ring-1 ring-amber-100/70"
+                  : "bg-white text-red-900"
+              }`}
+            >
               {pad(timeLeft.seconds)}s
             </span>
           </div>
