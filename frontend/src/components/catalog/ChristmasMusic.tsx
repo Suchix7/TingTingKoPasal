@@ -113,36 +113,58 @@ export default function ChristmasMusic() {
       timerRef.current = setTimeout(scheduleNext, ms);
     };
 
-    const startAudio = async () => {
-      if (cancelled || mutedRef.current) return;
+    const ensureContext = () => {
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext })
           .webkitAudioContext;
-      if (!AudioCtx) return;
-
+      if (!AudioCtx) return null;
       if (!ctxRef.current) {
         ctxRef.current = new AudioCtx();
       }
-      const ctx = ctxRef.current;
-      if (ctx.state === "suspended") {
+      return ctxRef.current;
+    };
+
+    const primeIosAudio = (ctx: AudioContext) => {
+      try {
+        // Playing a 1-sample silent buffer synchronously inside touchend/click
+        // activates the iOS WebKit audio session reliably.
+        const buffer = ctx.createBuffer(1, 1, 22050);
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        source.start(0);
+      } catch {}
+    };
+
+    const startAudio = async (fromGesture = false) => {
+      if (cancelled || mutedRef.current) return;
+      const ctx = ensureContext();
+      if (!ctx) return;
+
+      if (fromGesture) {
+        primeIosAudio(ctx);
+      }
+
+      if (ctx.state !== "running") {
         try {
           await ctx.resume();
         } catch {
           return;
         }
       }
-      if (ctx.state === "running" && !timerRef.current) {
+
+      if (!cancelled && !mutedRef.current && ctx.state === "running" && !timerRef.current) {
         setPlaying(true);
         scheduleNext();
       }
     };
 
-    // Attempt immediate start; browsers that block autoplay will unlock on first tap/click
-    startAudio();
+    // Attempt immediate start; iOS Safari/Chrome unlock on touchend/click
+    startAudio(false);
 
     const unlock = () => {
-      if (!mutedRef.current) startAudio();
+      if (!mutedRef.current) startAudio(true);
     };
 
     const onVisibility = () => {
@@ -150,12 +172,10 @@ export default function ChristmasMusic() {
         stopLoop();
         ctxRef.current?.suspend().catch(() => {});
       } else if (!mutedRef.current) {
-        startAudio();
+        startAudio(false);
       }
     };
 
-    window.addEventListener("pointerdown", unlock, { passive: true });
-    window.addEventListener("touchstart", unlock, { passive: true });
     window.addEventListener("touchend", unlock, { passive: true });
     window.addEventListener("click", unlock, { passive: true });
     window.addEventListener("keydown", unlock, { passive: true });
@@ -164,8 +184,6 @@ export default function ChristmasMusic() {
     return () => {
       cancelled = true;
       stopLoop();
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("touchstart", unlock);
       window.removeEventListener("touchend", unlock);
       window.removeEventListener("click", unlock);
       window.removeEventListener("keydown", unlock);
