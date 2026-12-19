@@ -39,6 +39,7 @@ import CoverViewer from "./CoverViewer";
 import FilterSheet from "./FilterSheet";
 import ShopSplash from "./ShopSplash";
 import ChristmasBanner from "./ChristmasBanner";
+import ChristmasMusic from "./ChristmasMusic";
 import Snowfall from "./Snowfall";
 
 const inStockModels = (c: Cover) => c.models.filter((m) => m.quantity > 0);
@@ -238,6 +239,7 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
         onRetry={() => refetchCategories()}
       />
       {showFestive && <Snowfall />}
+      {showFestive && <ChristmasMusic />}
       {showFestive && (
         <ChristmasBanner
           onExplore={scrollToShop}

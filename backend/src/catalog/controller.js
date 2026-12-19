@@ -454,15 +454,56 @@ export const getCovers = async (req, res) => {
       filter._id = { $in: ids };
     }
 
+    const store = await StoreInfo.findOne().select("discountsEnabled saleEndsAt").lean();
+    const discountsActive = isDiscountsActive(store);
+
     const available = [...(await inStockProductIds(modelMap))].map(
       (id) => new mongoose.Types.ObjectId(id),
     );
 
+    const batchDiscountedIds = [];
+    if (discountsActive) {
+      for (const [productId, entries] of modelMap) {
+        if (
+          inStockOnly(entries).some(
+            (e) =>
+              (e.discountPrice > 0 && e.discountPrice < e.price) ||
+              (e.originalPrice > e.price && e.price > 0),
+          )
+        ) {
+          batchDiscountedIds.push(new mongoose.Types.ObjectId(productId));
+        }
+      }
+    }
+
     const [products, total] = await Promise.all([
       Product.aggregate([
         { $match: filter },
-        { $addFields: { available: { $in: ["$_id", available] } } },
-        { $sort: { available: -1, createdAt: -1, _id: 1 } },
+        {
+          $addFields: {
+            available: { $in: ["$_id", available] },
+            onSale: discountsActive
+              ? {
+                  $or: [
+                    {
+                      $and: [
+                        { $gt: ["$discountPrice", 0] },
+                        { $lt: ["$discountPrice", "$salePrice"] },
+                      ],
+                    },
+                    {
+                      $and: [
+                        { $gt: ["$originalPrice", "$salePrice"] },
+                        { $gt: ["$salePrice", 0] },
+                      ],
+                    },
+                    { $in: ["$_id", batchDiscountedIds] },
+                  ],
+                }
+              : false,
+          },
+        },
+        { $sort: { available: -1, onSale: -1, createdAt: -1, _id: 1 } },
         { $skip: (page - 1) * limit },
         { $limit: limit },
         {
@@ -484,9 +525,6 @@ export const getCovers = async (req, res) => {
       ]),
       Product.countDocuments(filter),
     ]);
-
-    const store = await StoreInfo.findOne().select("discountsEnabled saleEndsAt").lean();
-    const discountsActive = isDiscountsActive(store);
 
     return res.json({
       success: true,
