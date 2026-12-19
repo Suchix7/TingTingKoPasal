@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Snowflake } from "lucide-react";
 
 type Props = {
   // the shop answered: play the exit and get out of the way
@@ -11,7 +10,7 @@ type Props = {
   onRetry: () => void;
   // translates the words (the price page in Chinese)
   t?: (text: string) => string;
-  // seasonal Christmas loading theme
+  // subtle seasonal snowfall on the splash screen
   festive?: boolean;
 };
 
@@ -31,23 +30,14 @@ const STEPS = [
   "Counting what's in stock",
   "Almost there",
 ];
-const FESTIVE_STEPS = [
-  "Hanging the fairy lights",
-  "Wrapping the holiday gifts",
-  "Arranging the shelves",
-  "Dusting off the snow",
-  "Counting what's in stock",
-  "Almost there",
-];
 const SPLASH_FLAKES = [
-  { left: 8, size: 5, dur: 9, delay: -2, sway: 14, opacity: 0.75 },
-  { left: 18, size: 4, dur: 12, delay: -6, sway: -12, opacity: 0.6 },
-  { left: 29, size: 6, dur: 10, delay: -4, sway: 18, opacity: 0.8 },
-  { left: 41, size: 4, dur: 13, delay: -8, sway: -15, opacity: 0.65 },
-  { left: 53, size: 6, dur: 11, delay: -1, sway: 16, opacity: 0.85 },
-  { left: 65, size: 4, dur: 12.5, delay: -7, sway: -14, opacity: 0.6 },
-  { left: 77, size: 5, dur: 10.5, delay: -3, sway: 15, opacity: 0.75 },
-  { left: 89, size: 6, dur: 11.5, delay: -5, sway: -16, opacity: 0.8 },
+  { left: 10, size: 5, dur: 10, delay: -2, sway: 14, opacity: 0.7 },
+  { left: 24, size: 4, dur: 13, delay: -6, sway: -12, opacity: 0.55 },
+  { left: 38, size: 6, dur: 11, delay: -4, sway: 16, opacity: 0.75 },
+  { left: 52, size: 4, dur: 14, delay: -8, sway: -14, opacity: 0.55 },
+  { left: 66, size: 6, dur: 11.5, delay: -1, sway: 15, opacity: 0.75 },
+  { left: 80, size: 4, dur: 13, delay: -5, sway: -12, opacity: 0.6 },
+  { left: 91, size: 5, dur: 10.5, delay: -3, sway: 14, opacity: 0.7 },
 ];
 const STEP_MS = 6000;
 
@@ -97,10 +87,9 @@ export default function ShopSplash({
   const waking = elapsed >= WAKING_AFTER_MS;
   // eases towards 95% over about a minute; jumps to 100% when ready
   const progress = ready ? 100 : 95 * (1 - Math.exp(-elapsed / 18000));
-  const activeSteps = festive ? FESTIVE_STEPS : STEPS;
   const step = Math.min(
     Math.floor(Math.max(elapsed - WAKING_AFTER_MS, 0) / STEP_MS),
-    activeSteps.length - 1,
+    STEPS.length - 1,
   );
 
   const retry = () => {
@@ -113,21 +102,17 @@ export default function ShopSplash({
     <div
       role="status"
       aria-live="polite"
-      style={{
-        transitionDuration: `${EXIT_MS}ms`,
-        ...(festive
-          ? {
-              background:
-                "radial-gradient(120% 80% at 50% 0%, #991b1b 0%, #7f1d1d 55%, #450a0a 100%)",
-            }
-          : {}),
-      }}
-      className={`${festive ? "" : "splash"} fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-6 transition-opacity ease-out ${
+      className={`splash fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-6 transition-opacity ease-out ${
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
+      style={{ transitionDuration: `${EXIT_MS}ms` }}
     >
-      {/* soft drifting colour or snowfall behind everything */}
-      {festive ? (
+      {/* soft drifting colour behind everything */}
+      <div aria-hidden className="splash-aura splash-aura-red" />
+      <div aria-hidden className="splash-aura splash-aura-navy" />
+
+      {/* subtle snowfall when Christmas theme is active */}
+      {festive && (
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
           {SPLASH_FLAKES.map((f, i) => (
             <span
@@ -147,11 +132,6 @@ export default function ShopSplash({
             />
           ))}
         </div>
-      ) : (
-        <>
-          <div aria-hidden className="splash-aura splash-aura-red" />
-          <div aria-hidden className="splash-aura splash-aura-navy" />
-        </>
       )}
 
       <div
@@ -160,23 +140,10 @@ export default function ShopSplash({
         }`}
         style={{ transitionDuration: `${EXIT_MS}ms` }}
       >
-        {festive && (
-          <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200 ring-1 ring-amber-200/40 backdrop-blur-xs">
-            <Snowflake className="h-3.5 w-3.5 animate-[spin_10s_linear_infinite] text-white" />
-            <span>Christmas Sale</span>
-          </span>
-        )}
-
         <div className="relative h-40 w-40 sm:h-44 sm:w-44">
           <div aria-hidden className="splash-glow absolute inset-2 rounded-full" />
           {!error && <div aria-hidden className="splash-ring absolute inset-0 rounded-full" />}
-          <div
-            className={`absolute inset-[6px] rounded-full ${
-              festive
-                ? "bg-[#fffaf1] ring-2 ring-amber-200/75 shadow-[0_12px_40px_-8px_rgba(0,0,0,0.45)]"
-                : "bg-[#fbf6ec] shadow-[0_10px_40px_-10px_rgba(44,62,92,0.45)]"
-            }`}
-          />
+          <div className="absolute inset-[6px] rounded-full bg-[#fbf6ec] shadow-[0_10px_40px_-10px_rgba(44,62,92,0.45)]" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.png"
@@ -193,20 +160,16 @@ export default function ShopSplash({
         <div className="mt-8 flex min-h-[5.5rem] w-full max-w-xs flex-col items-center text-center">
           {error ? (
             <div className="splash-rise">
-              <p className={`text-lg font-semibold tracking-tight ${festive ? "text-white" : "text-[#2c3e5c]"}`}>
+              <p className="text-lg font-semibold tracking-tight text-[#2c3e5c]">
                 {t("Couldn't reach the shop")}
               </p>
-              <p className={`mt-1 text-sm ${festive ? "text-white/75" : "text-[#2c3e5c]/70"}`}>
+              <p className="mt-1 text-sm text-[#2c3e5c]/70">
                 {t("Check your internet connection and try again.")}
               </p>
               <button
                 type="button"
                 onClick={retry}
-                className={`mt-5 rounded-full px-7 py-3 text-sm font-semibold shadow-lg transition active:scale-95 ${
-                  festive
-                    ? "bg-white text-red-900 shadow-black/25 hover:bg-amber-50"
-                    : "bg-[#c8423b] text-white shadow-[#c8423b]/30"
-                }`}
+                className="mt-5 rounded-full bg-[#c8423b] px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-[#c8423b]/30 transition active:scale-95"
               >
                 {t("Try again")}
               </button>
@@ -215,9 +178,7 @@ export default function ShopSplash({
             <>
               <p
                 key={waking ? "waking" : "opening"}
-                className={`splash-rise text-lg font-semibold tracking-tight ${
-                  festive ? "text-white" : "text-[#2c3e5c]"
-                }`}
+                className="splash-rise text-lg font-semibold tracking-tight text-[#2c3e5c]"
               >
                 {t(waking ? "Waking up the shop" : "Opening the shop")}
                 <span className="splash-dots" aria-hidden>
@@ -227,13 +188,9 @@ export default function ShopSplash({
                 </span>
               </p>
 
-              <div className={`mt-4 h-1.5 w-56 overflow-hidden rounded-full ${festive ? "bg-white/20" : "bg-[#2c3e5c]/10"}`}>
+              <div className="mt-4 h-1.5 w-56 overflow-hidden rounded-full bg-[#2c3e5c]/10">
                 <div
-                  className={`relative h-full rounded-full transition-[width] duration-700 ease-out ${
-                    festive
-                      ? "bg-gradient-to-r from-amber-200 via-white to-amber-200"
-                      : "splash-bar"
-                  }`}
+                  className="splash-bar relative h-full rounded-full transition-[width] duration-700 ease-out"
                   style={{ width: `${Math.max(progress, 4)}%` }}
                 />
               </div>
@@ -242,13 +199,11 @@ export default function ShopSplash({
                 <>
                   <p
                     key={step}
-                    className={`splash-rise mt-3 text-sm font-medium ${
-                      festive ? "text-amber-200" : "text-[#c8423b]"
-                    }`}
+                    className="splash-rise mt-3 text-sm font-medium text-[#c8423b]"
                   >
-                    {t(activeSteps[step])}
+                    {t(STEPS[step])}
                   </p>
-                  <p className={`splash-rise mt-3 text-xs leading-relaxed ${festive ? "text-white/75" : "text-[#2c3e5c]/60"}`}>
+                  <p className="splash-rise mt-3 text-xs leading-relaxed text-[#2c3e5c]/60">
                     The shop was resting, so the first visit can take up to a
                     minute. It opens by itself, no need to refresh.
                   </p>
