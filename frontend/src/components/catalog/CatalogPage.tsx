@@ -554,6 +554,10 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                     displayVariant?.price_min !== undefined
                       ? displayVariant.price_min
                       : cover.price_min || 0;
+                  const isOnSale =
+                    cover.in_stock &&
+                    shownOrigMin != null &&
+                    shownOrigMin > shownPriceMin;
 
                   return (
                     <button
@@ -562,7 +566,11 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                       onClick={() => setViewing(i)}
                       // the full photo starts loading as the finger goes down
                       onPointerDown={() => preloadFull(displayPhoto)}
-                      className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 active:scale-[0.98]"
+                      className={`group relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-sm active:scale-[0.98] ${
+                        isOnSale
+                          ? "ring-2 ring-red-700/55 shadow-md shadow-red-950/10"
+                          : "ring-1 ring-gray-200"
+                      }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
