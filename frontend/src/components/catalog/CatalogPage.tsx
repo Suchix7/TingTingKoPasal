@@ -239,8 +239,9 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
         onRetry={() => refetchCategories()}
         festive={
           !priceView &&
-          Date.now() <= new Date("2026-12-25T23:59:59+05:45").getTime() &&
-          store?.discounts_enabled !== false
+          (store?.discounts_active ??
+            (store?.discounts_enabled !== false &&
+              Date.now() <= new Date("2026-12-25T23:59:59+05:45").getTime()))
         }
       />
       {showFestive && <Snowfall />}
@@ -274,20 +275,17 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                   aria-checked={showCost}
                   aria-label={t("Show cost prices")}
                   onClick={() => setShowCost((v) => !v)}
-                  className={`flex h-8 items-center gap-1.5 rounded-full pl-2.5 pr-1 font-bold transition-colors ${
-                    showCost ? "bg-orange-500 text-white" : "bg-white/15 text-white active:bg-white/25"
-                  }`}
+                  className={`flex h-8 items-center gap-1.5 rounded-full pl-2.5 pr-1 font-bold transition-colors ${showCost ? "bg-orange-500 text-white" : "bg-white/15 text-white active:bg-white/25"
+                    }`}
                 >
                   CP
                   <span
-                    className={`relative h-5 w-9 rounded-full transition-colors ${
-                      showCost ? "bg-white/40" : "bg-black/20"
-                    }`}
+                    className={`relative h-5 w-9 rounded-full transition-colors ${showCost ? "bg-white/40" : "bg-black/20"
+                      }`}
                   >
                     <span
-                      className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left] ${
-                        showCost ? "left-[1.125rem]" : "left-0.5"
-                      }`}
+                      className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left] ${showCost ? "left-[1.125rem]" : "left-0.5"
+                        }`}
                     />
                   </span>
                 </button>
@@ -428,16 +426,16 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
 
       <main className="mx-auto max-w-5xl px-3 pb-[max(6rem,env(safe-area-inset-bottom))] pt-4 sm:px-4">
         {showMenu ? (
-            <CategoryMenu
-              categories={categories}
-              loading={categoriesLoading}
-              error={categoriesError}
-              onRetry={() => refetchCategories()}
-              onPick={pick}
-              t={t}
-              nameOf={nameOf}
-              discountsEnabled={store?.discounts_enabled !== false}
-            />
+          <CategoryMenu
+            categories={categories}
+            loading={categoriesLoading}
+            error={categoriesError}
+            onRetry={() => refetchCategories()}
+            onPick={pick}
+            t={t}
+            nameOf={nameOf}
+            discountsEnabled={store?.discounts_enabled !== false}
+          />
         ) : (
           <>
             {q && suggestions.length > 0 && (
@@ -538,47 +536,47 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                       : cover.price_min || 0;
 
                   return (
-                  <button
-                    key={cover.id}
-                    type="button"
-                    onClick={() => setViewing(i)}
-                    // the full photo starts loading as the finger goes down
-                    onPointerDown={() => preloadFull(displayPhoto)}
-                    className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 active:scale-[0.98]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={coverImage(displayPhoto, 480)}
-                      style={blurBehind(displayPhoto)}
-                      onLoad={clearBlur}
-                      alt=""
-                      loading={i < 6 ? "eager" : "lazy"}
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    {!cover.in_stock && <SoldOutMark zh={zh} />}
-                    {((cover.media?.length ?? 0) > 1 ||
-                      cover.media?.some((m) => m.type === "video")) && (
-                      <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
-                        {cover.media.some((m) => m.type === "video") && (
-                          <Play className="h-3 w-3 fill-white" />
+                    <button
+                      key={cover.id}
+                      type="button"
+                      onClick={() => setViewing(i)}
+                      // the full photo starts loading as the finger goes down
+                      onPointerDown={() => preloadFull(displayPhoto)}
+                      className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 active:scale-[0.98]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverImage(displayPhoto, 480)}
+                        style={blurBehind(displayPhoto)}
+                        onLoad={clearBlur}
+                        alt=""
+                        loading={i < 6 ? "eager" : "lazy"}
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      {!cover.in_stock && <SoldOutMark zh={zh} />}
+                      {((cover.media?.length ?? 0) > 1 ||
+                        cover.media?.some((m) => m.type === "video")) && (
+                          <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+                            {cover.media.some((m) => m.type === "video") && (
+                              <Play className="h-3 w-3 fill-white" />
+                            )}
+                            {cover.media.length > 1 && (
+                              <>
+                                <Images className="h-3 w-3" />
+                                {cover.media.length}
+                              </>
+                            )}
+                          </span>
                         )}
-                        {cover.media.length > 1 && (
-                          <>
-                            <Images className="h-3 w-3" />
-                            {cover.media.length}
-                          </>
-                        )}
-                      </span>
-                    )}
-                    {(cover.variants?.length ?? 0) > 1 && (
-                      <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-gray-900 shadow-sm">
-                        {cover.variants!.filter((v) => v.quantity > 0).length ||
-                          cover.variants!.length}{" "}
-                        {t("colours")}
-                      </span>
-                    )}
-                    {(shownPrice || (showCost && shownCost)) && (
+                      {(cover.variants?.length ?? 0) > 1 && (
+                        <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-gray-900 shadow-sm">
+                          {cover.variants!.filter((v) => v.quantity > 0).length ||
+                            cover.variants!.length}{" "}
+                          {t("colours")}
+                        </span>
+                      )}
+                      {(shownPrice || (showCost && shownCost)) && (
                         // cost in orange, then the selling price in green
                         <span className="absolute left-2 top-9 flex flex-col items-start gap-1">
                           {showCost && shownCost && (
@@ -602,7 +600,7 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                                       {Math.round(
                                         ((shownOrigMin - shownPriceMin) /
                                           shownOrigMin) *
-                                          100,
+                                        100,
                                       )}
                                       %
                                     </span>
@@ -612,62 +610,62 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                           )}
                         </span>
                       )}
-                    {!cover.in_stock ? (
-                      // the band on the photo says it; screen readers get the words
-                      <>
-                        <span className="sr-only">{t("Out of stock")}</span>
-                        {productName(cover) && (
-                          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-8 text-left">
-                            <span className="block truncate text-xs font-bold text-white">
+                      {!cover.in_stock ? (
+                        // the band on the photo says it; screen readers get the words
+                        <>
+                          <span className="sr-only">{t("Out of stock")}</span>
+                          {productName(cover) && (
+                            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-8 text-left">
+                              <span className="block truncate text-xs font-bold text-white">
+                                {productName(cover)}
+                              </span>
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-2 pb-2 pt-10 text-left">
+                          {productName(cover) && (
+                            <span className="mb-1 block truncate text-xs font-bold leading-tight text-white">
                               {productName(cover)}
                             </span>
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-2 pb-2 pt-10 text-left">
-                        {productName(cover) && (
-                          <span className="mb-1 block truncate text-xs font-bold leading-tight text-white">
-                            {productName(cover)}
-                          </span>
-                        )}
-                        {inStockModels(cover).length > 0 ? (
-                          <>
-                            <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-white/70">
-                              {cover.has_sizes ||
-                              sizedCategoryIds.has(cover.category_id ?? "")
-                                ? t("Sizes")
-                                : cover.variants?.length && !cover.has_models
-                                  ? t("Colours")
-                                  : t("Available for")}
-                            </span>
-                            <span className="flex flex-wrap gap-1">
-                              {inStockModels(cover)
-                                .slice(0, MAX_CHIPS)
-                                .map((m) => (
-                                  <span
-                                    key={m.model}
-                                    className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold leading-4 text-gray-900"
-                                  >
-                                    {colour(m.model)} · {pcs(m.quantity, t)}
+                          )}
+                          {inStockModels(cover).length > 0 ? (
+                            <>
+                              <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-white/70">
+                                {cover.has_sizes ||
+                                  sizedCategoryIds.has(cover.category_id ?? "")
+                                  ? t("Sizes")
+                                  : cover.variants?.length && !cover.has_models
+                                    ? t("Colours")
+                                    : t("Available for")}
+                              </span>
+                              <span className="flex flex-wrap gap-1">
+                                {inStockModels(cover)
+                                  .slice(0, MAX_CHIPS)
+                                  .map((m) => (
+                                    <span
+                                      key={m.model}
+                                      className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold leading-4 text-gray-900"
+                                    >
+                                      {colour(m.model)} · {pcs(m.quantity, t)}
+                                    </span>
+                                  ))}
+                                {inStockModels(cover).length > MAX_CHIPS && (
+                                  <span className="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-semibold leading-4 text-white">
+                                    +{inStockModels(cover).length - MAX_CHIPS}{" "}
+                                    {t("more")}
                                   </span>
-                                ))}
-                              {inStockModels(cover).length > MAX_CHIPS && (
-                                <span className="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-semibold leading-4 text-white">
-                                  +{inStockModels(cover).length - MAX_CHIPS}{" "}
-                                  {t("more")}
-                                </span>
-                              )}
+                                )}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold leading-4 text-gray-900">
+                              {pcs(cover.quantity, t)} {t("left")}
                             </span>
-                          </>
-                        ) : (
-                          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold leading-4 text-gray-900">
-                            {pcs(cover.quantity, t)} {t("left")}
-                          </span>
-                        )}
-                      </span>
-                    )}
-                  </button>
+                          )}
+                        </span>
+                      )}
+                    </button>
                   );
                 })}
               </div>
@@ -829,27 +827,26 @@ function CategoryMenu({
       </h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
         {categories.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => onPick(c.id)}
-              className={`group relative aspect-square overflow-hidden rounded-2xl bg-white shadow-sm active:scale-[0.98] ${
-                c.has_discount
-                  ? "ring-2 ring-red-700/55 shadow-md shadow-red-950/10"
-                  : "ring-1 ring-gray-200"
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => onPick(c.id)}
+            className={`group relative aspect-square overflow-hidden rounded-2xl bg-white shadow-sm active:scale-[0.98] ${c.has_discount
+              ? "ring-2 ring-red-700/55 shadow-md shadow-red-950/10"
+              : "ring-1 ring-gray-200"
               }`}
-            >
-              {c.has_discount && (
-                <span className="absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-red-800 to-red-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md ring-1 ring-amber-200/70">
-                  <Gift className="gift-wiggle h-3.5 w-3.5 shrink-0 text-amber-200" />
-                  <span>
-                    {c.max_discount_pct && c.max_discount_pct > 0
-                      ? `Up to ${c.max_discount_pct}% Off`
-                      : "Holiday Sale"}
-                  </span>
+          >
+            {c.has_discount && (
+              <span className="absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-red-800 to-red-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md ring-1 ring-amber-200/70">
+                <Gift className="gift-wiggle h-3.5 w-3.5 shrink-0 text-amber-200" />
+                <span>
+                  {c.max_discount_pct && c.max_discount_pct > 0
+                    ? `Up to ${c.max_discount_pct}% Off`
+                    : "Holiday Sale"}
                 </span>
-              )}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              </span>
+            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={coverImage(c.photo_url, 480)}
               style={blurBehind(c.photo_url)}
