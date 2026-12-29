@@ -3,20 +3,37 @@
 import { useEffect, useRef, useState } from "react";
 import { Music, Volume2, VolumeX } from "lucide-react";
 
-// Soft music-box notes (Hz) for "Happy New Year to You" in F major (523–1046 Hz)
+// Soft music-box notes (Hz) for ABBA's "Happy New Year" chorus in A major (440–784 Hz)
 // Format: [frequencyHz (0 = rest), durationBeats]
 const MELODY: [number, number][] = [
-  // Hap-py New Year to you
-  [523.25, 0.75], [523.25, 0.25], [587.33, 1], [523.25, 1], [698.46, 1], [659.25, 2],
-  // Hap-py New Year to you
-  [523.25, 0.75], [523.25, 0.25], [587.33, 1], [523.25, 1], [783.99, 1], [698.46, 2],
-  // Hap-py New Year, Hap-py New Year
-  [523.25, 0.75], [523.25, 0.25], [1046.5, 1], [880.0, 1], [698.46, 1], [659.25, 1], [587.33, 2],
-  // Hap-py New Year to you
-  [932.33, 0.75], [932.33, 0.25], [880.0, 1], [698.46, 1], [783.99, 1], [698.46, 2.5], [0, 1.5],
+  // Hap-py New Year (C#5-C#5-B4-A4) + chime fill (B4-C#5-E5)
+  [554.37, 0.5], [554.37, 0.5], [493.88, 0.5], [440.0, 1.5],
+  [493.88, 0.5], [554.37, 0.5], [659.25, 1.5], [0, 0.5],
+  // Hap-py New Year (C#5-C#5-B4-A4) + chime fill (B4-C#5-F#5)
+  [554.37, 0.5], [554.37, 0.5], [493.88, 0.5], [440.0, 1.5],
+  [493.88, 0.5], [554.37, 0.5], [739.99, 1.5], [0, 0.5],
+  // May we all have a vi-sion now and then
+  [739.99, 0.5], [739.99, 0.5], [659.25, 0.5], [587.33, 0.5],
+  [554.37, 0.5], [493.88, 0.5], [554.37, 0.5], [587.33, 2], [0, 0.5],
+  // Of a world where ev-'ry neigh-bor is a friend
+  [587.33, 0.5], [587.33, 0.5], [554.37, 0.5], [493.88, 0.5],
+  [554.37, 0.5], [587.33, 0.5], [659.25, 0.5], [554.37, 2], [0, 0.5],
+  // Hap-py New Year + fill
+  [554.37, 0.5], [554.37, 0.5], [493.88, 0.5], [440.0, 1.5],
+  [493.88, 0.5], [554.37, 0.5], [659.25, 1.5], [0, 0.5],
+  // Hap-py New Year + fill
+  [554.37, 0.5], [554.37, 0.5], [493.88, 0.5], [440.0, 1.5],
+  [493.88, 0.5], [554.37, 0.5], [739.99, 1.5], [0, 0.5],
+  // May we all have our hopes, our will to try
+  [739.99, 0.5], [739.99, 0.5], [659.25, 0.5], [587.33, 0.5],
+  [554.37, 0.5], [493.88, 0.5], [554.37, 0.5], [587.33, 2], [0, 0.5],
+  // If we don't we might as well lay down and die, you and I
+  [587.33, 0.5], [659.25, 0.5], [739.99, 0.5], [783.99, 0.5],
+  [739.99, 0.5], [659.25, 0.5], [587.33, 0.5], [554.37, 0.5], [493.88, 1],
+  [554.37, 0.75], [493.88, 0.75], [440.0, 3], [0, 1.5],
 ];
 
-const BEAT_MS = 380; // gentle, warm waltz music-box tempo
+const BEAT_MS = 460; // gentle, flowing New Year music-box tempo
 const START_DELAY_MS = 2500; // wait ~2.5s after opening the website before starting music
 
 export default function ChristmasMusic() {
