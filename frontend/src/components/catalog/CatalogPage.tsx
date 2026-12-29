@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Gift,
   Images,
   MapPin,
   Play,
@@ -12,6 +11,7 @@ import {
   Loader2,
   LogOut,
   Search,
+  Sparkles,
   Tag,
   SlidersHorizontal,
   X,
@@ -249,7 +249,7 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
     <div
       className={`flex min-h-dvh flex-col ${
         showFestive
-          ? "bg-[#fff8f8]"
+          ? "bg-[#faf9f5]"
           : "bg-gray-50"
       }`}
     >
@@ -262,7 +262,7 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
           !priceView &&
           (store?.discounts_active ??
             (store?.discounts_enabled !== false &&
-              Date.now() <= new Date("2026-12-25T23:59:59+05:45").getTime()))
+              Date.now() <= new Date("2027-01-01T23:59:59+05:45").getTime()))
         }
       />
       {showFestive && <Snowfall />}
@@ -276,7 +276,7 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
       <header
         className={`backdrop-blur ${
           showFestive
-            ? "border-b border-red-900/10 bg-gradient-to-b from-[#fff8f6] to-white/95"
+            ? "border-b border-amber-900/15 bg-white/95"
             : "border-b border-gray-200 bg-white/95 pt-[env(safe-area-inset-top)]"
         }`}
       >
@@ -343,12 +343,12 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={showFestive ? "/logo_christmas.png" : "/logo.png"}
+              src="/logo.png"
               alt="Ting Ting ko pasal"
               width={56}
               height={56}
               className={`h-14 w-14 shrink-0 rounded-full object-cover sm:h-16 sm:w-16 ${
-                showFestive ? "ring-2 ring-red-800/25 shadow-sm" : ""
+                showFestive ? "ring-2 ring-amber-400/60 shadow-sm" : ""
               }`}
             />
             <div className="min-w-0 max-w-full px-10">
@@ -367,7 +367,7 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
             <div
               className={`mb-3 mt-3 flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-xs ${
                 showFestive
-                  ? "bg-red-50/70 ring-1 ring-red-900/10"
+                  ? "bg-amber-50/75 ring-1 ring-amber-900/15"
                   : "bg-gray-50 ring-1 ring-gray-200"
               }`}
             >
@@ -451,12 +451,12 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                   aria-pressed={saleOnly}
                   className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition active:scale-95 ${
                     saleOnly
-                      ? "bg-gradient-to-r from-red-700 to-red-800 text-white ring-1 ring-amber-300/60 shadow-xs"
-                      : "border border-red-200 bg-red-50/70 text-red-900 hover:bg-red-100/70"
+                      ? "bg-slate-900 text-amber-200 ring-1 ring-amber-300/60 shadow-xs"
+                      : "border border-amber-300/75 bg-amber-50/80 text-slate-900 hover:bg-amber-100/70"
                   }`}
                 >
-                  <Gift className={`h-3.5 w-3.5 ${saleOnly ? "text-amber-200" : "text-red-700"}`} />
-                  <span>Christmas Sale</span>
+                  <Sparkles className={`h-3.5 w-3.5 ${saleOnly ? "text-amber-300" : "text-amber-600"}`} />
+                  <span>New Year Sale</span>
                 </button>
               )}
               {models.length > 0 && isCase &&
@@ -606,7 +606,7 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
                       onPointerDown={() => preloadFull(displayPhoto)}
                       className={`group relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-sm active:scale-[0.98] ${
                         isOnSale
-                          ? "ring-2 ring-red-700/55 shadow-md shadow-red-950/10"
+                          ? "ring-2 ring-amber-500/75 shadow-md shadow-amber-950/10"
                           : "ring-1 ring-gray-200"
                       }`}
                     >
@@ -748,9 +748,9 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
       </main>
 
       {showFestive && (
-        <footer className="w-full bg-red-900 text-white">
-          {/* Crisp snow-drift transition from page background into solid crimson footer */}
-          <div aria-hidden className="w-full overflow-hidden leading-none bg-[#fff8f8]">
+        <footer className="w-full bg-slate-950 text-white">
+          {/* Crisp wave transition from page background into solid midnight-navy footer */}
+          <div aria-hidden className="w-full overflow-hidden leading-none bg-[#faf9f5]">
             <svg
               viewBox="0 0 1440 48"
               preserveAspectRatio="none"
@@ -758,12 +758,12 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
             >
               <path
                 d="M0,24 C180,48 360,0 540,22 C720,44 900,6 1080,24 C1260,42 1360,18 1440,26 L1440,48 L0,48 Z"
-                fill="#7f1d1d"
+                fill="#020617"
               />
             </svg>
           </div>
 
-          {/* Draped Christmas string lights across the top of the footer */}
+          {/* Draped champagne-gold & silver New Year string lights */}
           <div aria-hidden className="w-full overflow-hidden leading-none">
             <svg
               viewBox="0 0 1200 36"
@@ -773,28 +773,28 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
             >
               <path
                 d="M0,6 Q150,28 300,8 T600,8 T900,8 T1200,6"
-                stroke="#450a0a"
+                stroke="#334155"
                 strokeWidth="2.5"
               />
               {[
-                { x: 75, y: 15, c: "#FDE047", cls: "light-twinkle-a" },
-                { x: 150, y: 18, c: "#34D399", cls: "light-twinkle-b" },
-                { x: 225, y: 15, c: "#FFFFFF", cls: "light-twinkle-a" },
-                { x: 300, y: 8, c: "#F87171", cls: "light-twinkle-b" },
-                { x: 375, y: 15, c: "#FDE047", cls: "light-twinkle-a" },
+                { x: 75, y: 15, c: "#FCD34D", cls: "light-twinkle-a" },
+                { x: 150, y: 18, c: "#FFFFFF", cls: "light-twinkle-b" },
+                { x: 225, y: 15, c: "#FDE68A", cls: "light-twinkle-a" },
+                { x: 300, y: 8, c: "#FFFFFF", cls: "light-twinkle-b" },
+                { x: 375, y: 15, c: "#FCD34D", cls: "light-twinkle-a" },
                 { x: 450, y: 18, c: "#FFFFFF", cls: "light-twinkle-b" },
-                { x: 525, y: 15, c: "#34D399", cls: "light-twinkle-a" },
-                { x: 600, y: 8, c: "#FDE047", cls: "light-twinkle-b" },
-                { x: 675, y: 15, c: "#F87171", cls: "light-twinkle-a" },
-                { x: 750, y: 18, c: "#FFFFFF", cls: "light-twinkle-b" },
-                { x: 825, y: 15, c: "#FDE047", cls: "light-twinkle-a" },
-                { x: 900, y: 8, c: "#34D399", cls: "light-twinkle-b" },
-                { x: 975, y: 15, c: "#FFFFFF", cls: "light-twinkle-a" },
-                { x: 1050, y: 18, c: "#FDE047", cls: "light-twinkle-b" },
-                { x: 1125, y: 15, c: "#F87171", cls: "light-twinkle-a" },
+                { x: 525, y: 15, c: "#FDE68A", cls: "light-twinkle-a" },
+                { x: 600, y: 8, c: "#FCD34D", cls: "light-twinkle-b" },
+                { x: 675, y: 15, c: "#FFFFFF", cls: "light-twinkle-a" },
+                { x: 750, y: 18, c: "#FDE68A", cls: "light-twinkle-b" },
+                { x: 825, y: 15, c: "#FCD34D", cls: "light-twinkle-a" },
+                { x: 900, y: 8, c: "#FFFFFF", cls: "light-twinkle-b" },
+                { x: 975, y: 15, c: "#FDE68A", cls: "light-twinkle-a" },
+                { x: 1050, y: 18, c: "#FCD34D", cls: "light-twinkle-b" },
+                { x: 1125, y: 15, c: "#FFFFFF", cls: "light-twinkle-a" },
               ].map((b, i) => (
                 <g key={i} className={b.cls}>
-                  <rect x={b.x - 2} y={b.y - 1} width="4" height="4" rx="1" fill="#1F2937" />
+                  <rect x={b.x - 2} y={b.y - 1} width="4" height="4" rx="1" fill="#475569" />
                   <ellipse cx={b.x} cy={b.y + 7} rx="4.5" ry="6.5" fill={b.c} />
                 </g>
               ))}
@@ -803,105 +803,89 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
 
           <div className="mx-auto max-w-5xl px-4 pt-3 pb-[max(5.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-4 sm:pb-8">
             <div className="flex flex-col items-center justify-between gap-6 sm:flex-row sm:items-end">
-              {/* Left: Christmas tree, gingerbread house, gingerbread man & greeting */}
+              {/* Left: New Year 2027 fireworks & midnight celebration scene */}
               <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:text-left">
                 <svg
-                  viewBox="0 0 220 124"
+                  viewBox="0 0 220 120"
                   className="h-28 w-48 shrink-0 sm:h-32 sm:w-56"
                   fill="none"
                   aria-hidden="true"
                 >
-                  {/* Snowy ground */}
-                  <ellipse cx="110" cy="114" rx="98" ry="7" fill="#FFFFFF" fillOpacity="0.18" />
+                  {/* Subtle horizon line */}
+                  <ellipse cx="110" cy="108" rx="94" ry="6" fill="#FCD34D" fillOpacity="0.12" />
 
-                  {/* Gingerbread House (right side) */}
-                  {/* Chimney + icing */}
-                  <rect x="166" y="44" width="11" height="18" rx="1.5" fill="#92400E" />
-                  <path d="M164 44 H179 Q179 49 175 49 Q171.5 46 168 49 Q164 49 164 44 Z" fill="#FFFFFF" />
-                  {/* House body */}
-                  <rect x="128" y="64" width="56" height="46" rx="3" fill="#B45309" />
-                  {/* Roof */}
-                  <polygon points="156,38 120,68 192,68" fill="#78350F" />
-                  {/* White icing roof trim */}
-                  <path
-                    d="M120 68 L156 38 L192 68"
-                    stroke="#FFFFFF"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                  {/* Left golden firework burst */}
+                  <g stroke="#FCD34D" strokeWidth="1.8" strokeLinecap="round">
+                    <line x1="42" y1="36" x2="42" y2="20" />
+                    <line x1="42" y1="36" x2="42" y2="52" />
+                    <line x1="42" y1="36" x2="26" y2="36" />
+                    <line x1="42" y1="36" x2="58" y2="36" />
+                    <line x1="42" y1="36" x2="31" y2="25" />
+                    <line x1="42" y1="36" x2="53" y2="47" />
+                    <line x1="42" y1="36" x2="53" y2="25" />
+                    <line x1="42" y1="36" x2="31" y2="47" />
+                  </g>
+                  <circle cx="42" cy="36" r="3" fill="#FFFFFF" />
+                  <circle cx="24" cy="24" r="1.6" fill="#FDE68A" />
+                  <circle cx="60" cy="22" r="1.5" fill="#FFFFFF" />
+
+                  {/* Right silver/gold firework burst */}
+                  <g stroke="#E2E8F0" strokeWidth="1.6" strokeLinecap="round">
+                    <line x1="176" y1="32" x2="176" y2="18" />
+                    <line x1="176" y1="32" x2="176" y2="46" />
+                    <line x1="176" y1="32" x2="162" y2="32" />
+                    <line x1="176" y1="32" x2="190" y2="32" />
+                    <line x1="176" y1="32" x2="166" y2="22" />
+                    <line x1="176" y1="32" x2="186" y2="42" />
+                    <line x1="176" y1="32" x2="186" y2="22" />
+                    <line x1="176" y1="32" x2="166" y2="42" />
+                  </g>
+                  <circle cx="176" cy="32" r="2.8" fill="#FCD34D" />
+                  <circle cx="194" cy="20" r="1.5" fill="#FCD34D" />
+                  <circle cx="158" cy="18" r="1.4" fill="#FFFFFF" />
+
+                  {/* Centerpiece badge: 2027 */}
+                  <rect
+                    x="62"
+                    y="52"
+                    width="96"
+                    height="46"
+                    rx="12"
+                    fill="#0F172A"
+                    stroke="#FCD34D"
+                    strokeWidth="2"
                   />
-                  {/* Scalloped icing under eaves */}
-                  <path
-                    d="M128 68 Q135 74 142 68 Q149 74 156 68 Q163 74 170 68 Q177 74 184 68"
-                    fill="#FFFFFF"
-                  />
-                  {/* Candy cane door & glowing window */}
-                  <rect x="140" y="83" width="16" height="27" rx="8" fill="#78350F" stroke="#FFFFFF" strokeWidth="2.5" />
-                  <circle cx="152" cy="98" r="1.6" fill="#FDE047" />
-                  <rect x="164" y="80" width="13" height="13" rx="2" fill="#FDE047" stroke="#FFFFFF" strokeWidth="2" />
-                  <line x1="170.5" y1="80" x2="170.5" y2="93" stroke="#92400E" strokeWidth="1.5" />
-                  <line x1="164" y1="86.5" x2="177" y2="86.5" stroke="#92400E" strokeWidth="1.5" />
-                  {/* Roof gumdrops */}
-                  <circle cx="156" cy="48" r="2.8" fill="#EF4444" />
-                  <circle cx="144" cy="57" r="2.5" fill="#34D399" />
-                  <circle cx="168" cy="57" r="2.5" fill="#FDE047" />
+                  <text
+                    x="110"
+                    y="82"
+                    textAnchor="middle"
+                    fill="#FDE68A"
+                    fontSize="24"
+                    fontWeight="800"
+                    fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+                    letterSpacing="2"
+                  >
+                    2027
+                  </text>
 
-                  {/* Christmas Tree (left side) */}
-                  <rect x="52" y="94" width="12" height="17" rx="1.5" fill="#78350F" />
-                  <polygon points="58,46 18,96 98,96" fill="#065F46" />
-                  <polygon points="58,28 24,72 92,72" fill="#047857" />
-                  <polygon points="58,13 33,48 83,48" fill="#059669" />
-                  {/* Tree star */}
-                  <polygon
-                    points="58,2 60.6,8.2 67.2,8.8 62.2,13.2 63.7,19.7 58,16.2 52.3,19.7 53.8,13.2 48.8,8.8 55.4,8.2"
-                    fill="#FCD34D"
-                  />
-                  {/* Tree fairy light garland */}
-                  <path d="M39 43 Q58 51 77 43" stroke="#FDE68A" strokeWidth="1.5" strokeLinecap="round" />
-                  <path d="M29 66 Q58 76 87 66" stroke="#FDE68A" strokeWidth="1.5" strokeLinecap="round" />
-                  <path d="M23 90 Q58 100 93 90" stroke="#FDE68A" strokeWidth="1.5" strokeLinecap="round" />
-                  {/* Ornaments / lights */}
-                  <circle cx="49" cy="39" r="2.6" fill="#EF4444" />
-                  <circle cx="66" cy="40" r="2.4" fill="#FDE047" />
-                  <circle cx="43" cy="60" r="2.8" fill="#FDE047" />
-                  <circle cx="60" cy="57" r="2.8" fill="#EF4444" />
-                  <circle cx="74" cy="62" r="2.5" fill="#FFFFFF" />
-                  <circle cx="34" cy="83" r="3" fill="#EF4444" />
-                  <circle cx="52" cy="80" r="2.8" fill="#FFFFFF" />
-                  <circle cx="69" cy="84" r="3" fill="#FDE047" />
-                  <circle cx="82" cy="81" r="2.6" fill="#EF4444" />
+                  {/* Four-point stars */}
+                  <polygon points="110,16 112.2,22 118,24 112.2,26 110,32 107.8,26 102,24 107.8,22" fill="#FCD34D" />
+                  <polygon points="84,30 85.4,34 89,35.4 85.4,36.8 84,41 82.6,36.8 79,35.4 82.6,34" fill="#FFFFFF" />
+                  <polygon points="136,30 137.4,34 141,35.4 137.4,36.8 136,41 134.6,36.8 131,35.4 134.6,34" fill="#FDE68A" />
 
-                  {/* Gift boxes under tree */}
-                  <rect x="20" y="98" width="16" height="13" rx="1.5" fill="#DC2626" />
-                  <rect x="26.5" y="98" width="3" height="13" fill="#FDE68A" />
-                  <rect x="20" y="103" width="16" height="2.5" fill="#FDE68A" />
-
-                  <rect x="74" y="100" width="15" height="11" rx="1.5" fill="#047857" />
-                  <rect x="80" y="100" width="3" height="11" fill="#FDE68A" />
-                  <rect x="74" y="104" width="15" height="2.5" fill="#FDE68A" />
-
-                  {/* Gingerbread Man (between tree and house) */}
-                  <circle cx="109" cy="83" r="7.5" fill="#C26D2D" />
-                  {/* Gingerbread arms & body */}
-                  <rect x="97" y="91" width="24" height="5" rx="2.5" fill="#C26D2D" />
-                  <rect x="103" y="90" width="12" height="14" rx="4" fill="#C26D2D" />
-                  {/* Gingerbread legs */}
-                  <rect x="103" y="101" width="5" height="10" rx="2.5" fill="#C26D2D" />
-                  <rect x="110" y="101" width="5" height="10" rx="2.5" fill="#C26D2D" />
-                  {/* Gingerbread icing face & buttons */}
-                  <circle cx="106.5" cy="81.5" r="1.1" fill="#FFFFFF" />
-                  <circle cx="111.5" cy="81.5" r="1.1" fill="#FFFFFF" />
-                  <path d="M106.5 85 Q109 87.5 111.5 85" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" />
-                  <circle cx="109" cy="95" r="1.3" fill="#EF4444" />
-                  <circle cx="109" cy="99" r="1.3" fill="#34D399" />
+                  {/* Confetti dots */}
+                  <circle cx="34" cy="84" r="2.2" fill="#FCD34D" />
+                  <circle cx="48" cy="96" r="1.8" fill="#FFFFFF" />
+                  <circle cx="172" cy="94" r="2" fill="#FCD34D" />
+                  <circle cx="186" cy="82" r="2.2" fill="#FFFFFF" />
                 </svg>
 
                 <div>
                   <p className="text-base font-bold tracking-tight text-amber-200 sm:text-lg">
-                    Merry Christmas from TingTingKoPasal
+                    Happy New Year 2027 from TingTingKoPasal
                   </p>
                   <p className="mt-1 text-xs text-white/80 sm:text-sm">
-                    Christmas Sale · Special holiday prices across the store until Dec 25
+                    New Year Sale · Special holiday prices across the store until Jan 1
                   </p>
                 </div>
               </div>
@@ -910,15 +894,15 @@ export default function CatalogPage({ priceView = false }: { priceView?: boolean
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="shrink-0 cursor-pointer rounded-full border border-amber-200/40 bg-red-950/60 px-4 py-1.5 text-xs font-semibold text-amber-100 transition hover:bg-red-950 active:scale-95"
+                className="shrink-0 cursor-pointer rounded-full border border-amber-300/45 bg-slate-900 px-4 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-slate-800 active:scale-95"
               >
                 Back to top ↑
               </button>
             </div>
 
             <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/15 pt-4 text-[11px] text-white/70 sm:flex-row">
-              <span>© {new Date().getFullYear()} TingTingKoPasal</span>
-              <span>Happy Holidays</span>
+              <span>© 2027 TingTingKoPasal</span>
+              <span>Happy New Year</span>
             </div>
           </div>
         </footer>
@@ -1075,17 +1059,17 @@ function CategoryMenu({
             type="button"
             onClick={() => onPick(c.id)}
             className={`group relative aspect-square overflow-hidden rounded-2xl bg-white shadow-sm active:scale-[0.98] ${c.has_discount
-              ? "ring-2 ring-red-700/55 shadow-md shadow-red-950/10"
+              ? "ring-2 ring-amber-500/75 shadow-md shadow-amber-950/10"
               : "ring-1 ring-gray-200"
               }`}
           >
             {c.has_discount && (
-              <span className="absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-red-800 to-red-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md ring-1 ring-amber-200/70">
-                <Gift className="gift-wiggle h-3.5 w-3.5 shrink-0 text-amber-200" />
+              <span className="absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200 shadow-md ring-1 ring-amber-300/60">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-300" />
                 <span>
                   {c.max_discount_pct && c.max_discount_pct > 0
                     ? `Up to ${c.max_discount_pct}% Off`
-                    : "Holiday Sale"}
+                    : "New Year Sale"}
                 </span>
               </span>
             )}

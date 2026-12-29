@@ -3,32 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import { Music, Volume2, VolumeX } from "lucide-react";
 
-// Soft music-box notes (Hz) for "Jingle Bells" chorus + gentle turnaround
+// Soft music-box notes (Hz) for "Auld Lang Syne" chorus
 // Format: [frequencyHz (0 = rest), durationBeats]
 const MELODY: [number, number][] = [
-  // Jin-gle bells, jin-gle bells, jin-gle all the way
-  [659.25, 1], [659.25, 1], [659.25, 2],
-  [659.25, 1], [659.25, 1], [659.25, 2],
-  [659.25, 1], [783.99, 1], [523.25, 1.5], [587.33, 0.5],
-  [659.25, 3], [0, 1],
-  // Oh what fun it is to ride in a one-horse o-pen sleigh
-  [698.46, 1], [698.46, 1], [698.46, 1.5], [698.46, 0.5],
-  [698.46, 1], [659.25, 1], [659.25, 1], [659.25, 0.5], [659.25, 0.5],
-  [659.25, 1], [587.33, 1], [587.33, 1], [659.25, 1],
-  [587.33, 2], [783.99, 2],
-  // Jin-gle bells, jin-gle bells, jin-gle all the way
-  [659.25, 1], [659.25, 1], [659.25, 2],
-  [659.25, 1], [659.25, 1], [659.25, 2],
-  [659.25, 1], [783.99, 1], [523.25, 1.5], [587.33, 0.5],
-  [659.25, 3], [0, 1],
-  // Oh what fun it is to ride in a one-horse o-pen sleigh
-  [698.46, 1], [698.46, 1], [698.46, 1.5], [698.46, 0.5],
-  [698.46, 1], [659.25, 1], [659.25, 1], [659.25, 0.5], [659.25, 0.5],
-  [783.99, 1], [783.99, 1], [698.46, 1], [587.33, 1],
+  // Should auld acquaintance be forgot
+  [392.0, 1], [523.25, 1.5], [523.25, 0.5], [523.25, 1], [659.25, 1],
+  [587.33, 1.5], [523.25, 0.5], [587.33, 1], [659.25, 1],
+  // And never brought to mind
+  [523.25, 1.5], [523.25, 0.5], [659.25, 1], [783.99, 1],
+  [880.0, 3], [0, 1],
+  // For auld lang syne, my dear
+  [880.0, 1], [783.99, 1.5], [659.25, 0.5], [659.25, 1], [523.25, 1],
+  [587.33, 1.5], [523.25, 0.5], [587.33, 1], [659.25, 1],
+  // For auld lang syne
+  [523.25, 1.5], [440.0, 0.5], [440.0, 1], [392.0, 1],
   [523.25, 3], [0, 2],
 ];
 
-const BEAT_MS = 320; // gentle, relaxed tempo (~187ms? 320ms per quarter-ish feel -> cozy)
+const BEAT_MS = 380; // gentle, reflective New Year music-box tempo
 const START_DELAY_MS = 2500; // wait ~2.5s after opening the website before starting music
 
 export default function ChristmasMusic() {
@@ -271,9 +263,9 @@ export default function ChristmasMusic() {
     <button
       type="button"
       onClick={toggleMute}
-      aria-label={muted ? "Play Christmas music" : "Mute Christmas music"}
-      title={muted ? "Play Christmas music" : "Mute Christmas music"}
-      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-red-900/90 px-3 py-2 text-xs font-semibold text-white shadow-lg ring-1 ring-amber-200/40 backdrop-blur-xs transition hover:bg-red-800 active:scale-95 sm:bottom-6 sm:left-6"
+      aria-label={muted ? "Play New Year music" : "Mute New Year music"}
+      title={muted ? "Play New Year music" : "Mute New Year music"}
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-slate-900/90 px-3 py-2 text-xs font-semibold text-white shadow-lg ring-1 ring-amber-300/45 backdrop-blur-xs transition hover:bg-slate-800 active:scale-95 sm:bottom-6 sm:left-6"
     >
       {muted ? (
         <>
@@ -283,12 +275,12 @@ export default function ChristmasMusic() {
       ) : (
         <>
           {playing ? (
-            <Volume2 className="h-3.5 w-3.5 text-amber-200 animate-pulse" />
+            <Volume2 className="h-3.5 w-3.5 text-amber-300 animate-pulse" />
           ) : (
-            <Music className="h-3.5 w-3.5 text-amber-200" />
+            <Music className="h-3.5 w-3.5 text-amber-300" />
           )}
           <span className="hidden sm:inline">
-            {playing ? "Jingle Bells" : "Tap for Music"}
+            {playing ? "New Year Chime" : "Tap for Music"}
           </span>
         </>
       )}

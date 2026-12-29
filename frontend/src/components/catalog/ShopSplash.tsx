@@ -107,7 +107,7 @@ export default function ShopSplash({
         ...(festive
           ? {
               background:
-                "radial-gradient(90% 70% at 50% 35%, #6b1414 0%, #430c0c 60%, #240606 100%)",
+                "radial-gradient(90% 70% at 50% 35%, #1e293b 0%, #0f172a 60%, #020617 100%)",
             }
           : {}),
       }}
@@ -127,6 +127,10 @@ export default function ShopSplash({
                   width: `${f.size}px`,
                   height: `${f.size}px`,
                   opacity: f.opacity,
+                  background:
+                    i % 2 === 0
+                      ? "radial-gradient(circle, #fde68a 0%, #f59e0b 65%, transparent 100%)"
+                      : "radial-gradient(circle, #ffffff 0%, #cbd5e1 65%, transparent 100%)",
                   "--snow-dur": `${f.dur}s`,
                   "--snow-delay": `${f.delay}s`,
                   "--snow-sway": `${f.sway}px`,
@@ -162,7 +166,7 @@ export default function ShopSplash({
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={festive ? "/logo_christmas.png" : "/logo.png"}
+            src="/logo.png"
             alt="Ting Ting ko pasal"
             width={176}
             height={176}
@@ -187,7 +191,7 @@ export default function ShopSplash({
                 onClick={retry}
                 className={`mt-5 rounded-full px-7 py-3 text-sm font-semibold shadow-lg transition active:scale-95 ${
                   festive
-                    ? "bg-[#fbf6ec] text-[#430c0c] shadow-black/30"
+                    ? "bg-[#fde68a] text-slate-950 shadow-black/30"
                     : "bg-[#c8423b] text-white shadow-[#c8423b]/30"
                 }`}
               >
@@ -198,7 +202,7 @@ export default function ShopSplash({
             <>
               {festive && (
                 <p className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.26em] text-[#e6c88a]">
-                  Merry Christmas
+                  Happy New Year 2027
                 </p>
               )}
               <p
