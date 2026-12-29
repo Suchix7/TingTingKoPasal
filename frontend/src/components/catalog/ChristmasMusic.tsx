@@ -3,33 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Music, Volume2, VolumeX } from "lucide-react";
 
-// Soft music-box notes (Hz) for "Happy New Year" chorus
+// Soft music-box notes (Hz) for "Happy New Year to You" in F major (523–1046 Hz)
 // Format: [frequencyHz (0 = rest), durationBeats]
 const MELODY: [number, number][] = [
-  // Hap-py New Year
-  [659.25, 0.75], [698.46, 0.75], [783.99, 1], [523.25, 2.5], [0, 0.5],
-  // Hap-py New Year
-  [659.25, 0.75], [698.46, 0.75], [783.99, 1], [587.33, 2.5], [0, 0.5],
-  // May we all have a vi-sion now and then
-  [587.33, 0.75], [659.25, 0.75], [698.46, 1], [587.33, 0.75], [523.25, 0.75],
-  [493.88, 0.75], [523.25, 0.75], [587.33, 1], [493.88, 0.75], [392.0, 2], [0, 0.5],
-  // Of a world where ev-'ry neigh-bor is a friend
-  [392.0, 0.75], [440.0, 0.75], [493.88, 0.75], [523.25, 0.75], [587.33, 1],
-  [659.25, 1], [587.33, 0.75], [523.25, 0.75], [493.88, 0.75], [523.25, 2.5], [0, 1],
-  // Hap-py New Year
-  [659.25, 0.75], [698.46, 0.75], [783.99, 1], [523.25, 2.5], [0, 0.5],
-  // Hap-py New Year
-  [659.25, 0.75], [698.46, 0.75], [783.99, 1], [587.33, 2.5], [0, 0.5],
-  // May we all have our hopes, our will to try
-  [587.33, 0.75], [659.25, 0.75], [698.46, 1], [587.33, 0.75], [523.25, 0.75],
-  [493.88, 0.75], [523.25, 0.75], [587.33, 1], [493.88, 0.75], [392.0, 2], [0, 0.5],
-  // If we don't we might as well lay down and die, you and I
-  [392.0, 0.75], [440.0, 0.75], [493.88, 0.75], [523.25, 0.75], [587.33, 1],
-  [659.25, 1], [587.33, 0.75], [523.25, 0.75], [493.88, 0.75], [440.0, 1.5],
-  [392.0, 1], [523.25, 3], [0, 2],
+  // Hap-py New Year to you
+  [523.25, 0.75], [523.25, 0.25], [587.33, 1], [523.25, 1], [698.46, 1], [659.25, 2],
+  // Hap-py New Year to you
+  [523.25, 0.75], [523.25, 0.25], [587.33, 1], [523.25, 1], [783.99, 1], [698.46, 2],
+  // Hap-py New Year, Hap-py New Year
+  [523.25, 0.75], [523.25, 0.25], [1046.5, 1], [880.0, 1], [698.46, 1], [659.25, 1], [587.33, 2],
+  // Hap-py New Year to you
+  [932.33, 0.75], [932.33, 0.25], [880.0, 1], [698.46, 1], [783.99, 1], [698.46, 2.5], [0, 1.5],
 ];
 
-const BEAT_MS = 340; // gentle, warm New Year music-box tempo
+const BEAT_MS = 380; // gentle, warm waltz music-box tempo
 const START_DELAY_MS = 2500; // wait ~2.5s after opening the website before starting music
 
 export default function ChristmasMusic() {
